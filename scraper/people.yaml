@@ -76,7 +76,7 @@ people:
   country: IL
   why: Measures photons interacting through Rydberg blockade, the effect your gates rely on.
   idea: Offer to model one of their geometries, and ask which number limits a real photon-photon gate.
-  page: http://webhome.weizmann.ac.il/home/feofer/
+  page: https://www.alphaxiv.org/@ofer-firstenberg
   paper: {title: Spatial correlations of photons interacting via transverse Rydberg blockade, url: "https://arxiv.org/abs/2609.00348", year: 2026}
 - id: hofferberth
   group: labs
