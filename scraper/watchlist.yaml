@@ -35,22 +35,14 @@ positions:
     kind: postdoc
     topics: [astro.stellar, astro.exoplanets]
     notes: "Spectroscopy and model atmospheres of cool stars, brown dwarfs and exoplanets, and software to analyse the spectra. Start date can be discussed. Advert read on 26 December 2026."
-  - title: "Postdoctoral positions at IUCAA, Pune"
-    url: https://aas.org/jobregister/ad/b6c2d79d
-    org: "Inter-University Centre for Astronomy and Astrophysics (IUCAA)"
-    location: "Pune, India"
-    deadline: 2027-01-14
-    kind: postdoc
-    topics: [astro.general]
-    notes: "The yearly postdoctoral round at IUCAA. Seen in the AAS list on 26 December 2026; open the advert for the fields and rules."
   - title: "4MOST Postdoctoral Fellow"
     url: https://aas.org/jobregister/ad/202d613f
-    org: "Max Planck Institute for Extraterrestrial Physics"
+    org: "Max Planck Society"
     location: "Garching, Germany"
     deadline: 2027-01-15
     kind: postdoc
     topics: [astro.stellar]
-    notes: "4MOST is the survey spectrograph that will observe millions of stars. Seen in the AAS list on 26 December 2026; open the advert to see whether the project is on stars or galaxies."
+    notes: "4MOST is the survey spectrograph that will observe millions of stars. This post sits in the High-Energy Astrophysics group of the Max Planck Institute for Extraterrestrial Physics, so check how much of it is on stars before you apply. Seen on 26 December 2026."
   - title: "Postdoctoral Fellow: machine learning for astronomical discovery"
     url: https://aas.org/jobregister/ad/835306d0
     org: "University of the Western Cape"

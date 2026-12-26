@@ -65,3 +65,10 @@ def test_a_stuck_source_does_not_hold_up_the_run():
     t0 = time.monotonic()
     raw, evs, health = S.run_sources([slow, fast], [], workers=2, deadline_s=0.6)
     assert time.monotonic() - t0 < 3 and len(raw) == 1 and [h["status"] for h in health] == ["error", "ok"]
+
+
+def test_one_title_that_continues_another_is_the_same_post():
+    a = {"id": "1", "title": "Elaine P. Snowden Fellowship in Astronomy/Astrophysics", "org": "Canterbury", "deadline": "2027-01-05", "sources": ["A"]}
+    b = {"id": "2", "title": "Elaine P. Snowden Fellowship in Astronomy/Astrophysics, Christchurch, New Zealand", "deadline": "2027-01-05", "sources": ["B"]}
+    c = {"id": "3", "title": "Elaine P. Snowden Fellowship in Astronomy/Astrophysics, Christchurch, New Zealand", "deadline": "2028-01-05", "sources": ["B"]}
+    assert len(S.dedupe_titles([dict(a), dict(b), dict(c)])) == 2

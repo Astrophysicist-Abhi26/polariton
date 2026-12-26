@@ -75,7 +75,7 @@ NOT_AN_OPENING = _rx(r"\binformation session\b|\bcareers? (fair|day|event)\b|\bw
 FAR = _rx(r"\b(string theor\w+|strings|holograph\w*|quantum gravity|quantum fields?|lattice (gauge|field|QCD)|particle (theory|physics|phenomenology)|phenomenology|high[- ]energy (theory|theoretical|physics)|nuclear|neutrinos?|dark matter|colliders?|BSM|beyond the standard model)\b",
           r"\b(cosmolog\w*|early[- ]universe|weak[- ]lensing|galaxy clusters?|line[- ]intensity|gravitational[- ](waves?|physics)|black holes?|spacetime|relativity|AGN|active galactic|21[- ]?cm|theoretical high)\b")
 # Subjects no wording can bring near his work: kept only if the title names stars or quantum light and memory as well.
-HARD_FAR = _rx(r"\bneutrinos?\b|\bself-force\b|\bastroparticle\w*|\bparticle astrophysics\b|\bprimordial\b|\bheavy[- ]ions?\b|\baccelerators?\b|\bhep(-\w+)?\b", r"\b(strong |quantum )?gravity\b|\bGWs?\w*\b",
+HARD_FAR = _rx(r"\bneutrinos?\b|\bself-force\b|\bastroparticle\w*|\bparticle astrophysics\b|\bprimordial\b|\bheavy[- ]ions?\b|\b(TRIDENT|IceCube|KM3NeT)\b|\baccelerators?\b|\bhep(-\w+)?\b", r"\b(strong |quantum )?gravity\b|\bGWs?\w*\b",
                r"\b(health\w*|clinical|patholog\w*|cancer|medicine|biolog\w*|hydrogen production|cyber-?security|biometrics|ecology|robotics)\b", r"\bradiation (instrument|detector)\w*|\bdetector development\b|\bAMS\b|\bhigh[- ]energy astrophysics\b")
 HARD_NEAR = {"qmem.memory", "qmem.eit", "atoms.rydberg", "atoms.neutral", "astro.stellar"}
 # Meetings: open calendars list every corner of physics, so the title of a meeting has to say more

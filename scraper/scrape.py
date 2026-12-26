@@ -284,6 +284,8 @@ def dedupe_titles(jobs):
         if len(t) >= 30 and j.get("deadline"):
             keys.append(("deadline", t, j["deadline"]))
         twin = next((index[k] for k in keys if k in index), None)
+        if twin is None and len(t) >= 45 and j.get("deadline"):      # "Fellowship in X" and "Fellowship in X, Christchurch, New Zealand"
+            twin = next((i for (kind, u, d), i in index.items() if kind == "deadline" and d == j["deadline"] and len(u) >= 45 and (u.startswith(t) or t.startswith(u))), None)
         if twin is None:
             out.append(j)
             for k in keys:
@@ -408,7 +410,7 @@ def finish_events(raw, health, prev, profiles, default_id):
     evs = [e for e in evs if e["relevant"]]
     have = {e["id"] for e in evs}
     for e in carry_forward(health, prev.get("events"), events=True):
-        if e["id"] not in have:
+        if e["id"] not in have and (e.get("pinned") or not K.far_event(e["title"], e.get("kind"))):
             evs.append({**e, "start_date": e["start"], "end_date": e.get("end") or e["start"], "url": e["url"]})
     if os.path.exists(CV_FILE) and evs:
         with open(CV_FILE, encoding="utf-8") as f:
@@ -520,7 +522,7 @@ def main(argv=None):
     for j in jobs:
         K.classify(j)
     have = {j["id"] for j in jobs}
-    jobs += [j for j in carry_forward(health, prev.get("jobs")) if j["id"] not in have]
+    jobs += [j for j in carry_forward(health, prev.get("jobs")) if j["id"] not in have and (j.get("pinned") or not K.far_title(j["title"]))]
     jobs = dedupe_titles([j for j in jobs if keep(j)])
 
     prof = profiles[default_id]
