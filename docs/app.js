@@ -205,7 +205,7 @@
       ...(S.data.programmes || []).map((p) => [p, nextWindow(p)]).filter(([, w]) => w).map(([p, w]) => ({ t: p.name, u: p.url, d: w.deadline, s: p.kind === "short" ? 96 : 88, w: p.funder, side: p.side || "both" })),
       ...S.jobs.filter((j) => j.deadline && open(j) && !S.hidden.has(j.id)).map((j) => ({ t: j.title, u: j.url, d: j.deadline, s: j._s, w: `${L().kinds[j.kind]}${j.org ? ", " + j.org : ""}`, side: sideOf(j) })),
       ...S.events.filter((e) => e.deadline && open(e)).map((e) => ({ t: e.title, u: e.url, d: e.deadline, s: e._s + 3, w: `${e.deadline_label || "Deadline"}, event on ${fmt(e.start, { day: "numeric", month: "short" })}`, side: sideOf(e) })),
-    ].filter((x) => daysUntil(x.d) <= 45 && !seen.has(x.u) && seen.add(x.u));
+    ].filter((x) => daysUntil(x.d) <= 45 && x.s >= 60 && !seen.has(x.u) && seen.add(x.u));
     const best = items.sort((a, b) => b.s - a.s), take = (k, n) => best.filter((x) => x.side === k).slice(0, n), both = take("both", 2);
     const top = [...both, ...take("stars", 3), ...take("quantum", 3)].sort((a, b) => a.d.localeCompare(b.d));
     $("#next").innerHTML = top.map((x) => { const n = daysUntil(x.d); return `<a class="due-card ${x.side}${n <= 7 ? " hot" : ""}" href="${href(x.u)}" target="_blank" rel="noopener"><span class="n">${n}<small>${n === 1 ? "day" : "days"}</small></span><b>${esc(x.t)}</b><span class="what">${esc(x.w)}</span></a>`; }).join("");

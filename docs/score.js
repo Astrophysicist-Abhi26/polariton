@@ -21,6 +21,7 @@
   }
 
   const TABLES = [["kinds", "kind"], ["sectors", "sector"], ["works", "work"], ["regions", "region"], ["visa", "visa"]];
+  const PASSING = 0.55;                                  // a topic the advert names only once, in its text
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
   function weightFor(topic, interests, ctx) {
@@ -33,7 +34,8 @@
     const interests = prof.interests || {};
     const weighted = [];
     for (const t of job.topics || []) {
-      const w = weightFor(t, interests, ctx);
+      let w = weightFor(t, interests, ctx);
+      if (w > 0 && (job.passing || []).includes(t)) w *= PASSING;
       if (w !== null && w !== undefined) weighted.push([w, ctx.fieldOf(t), t]);
     }
     const pos = weighted.filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]);
@@ -65,7 +67,7 @@
     if (job.level === "senior" && prof.senior) { raw += prof.senior; reasons.push(["Senior role", prof.senior]); }
     if (job.needs_phd && prof.needs_phd) { raw += prof.needs_phd; reasons.push(["Needs a PhD", prof.needs_phd]); }
     const cv = job.cv || 0;
-    if (prof.cv && cv) { const pts = prof.cv * cv; raw += pts; reasons.push(["Close to his work", pts]); }
+    if (prof.cv && cv) { const pts = prof.cv * cv; raw += pts; reasons.push(["Close to your work", pts]); }
     if (prof.network && prof.network.length) {
       const hay = fold((job.org || "") + " " + (job.location || ""));
       for (const [pat, bonus] of prof.network) {

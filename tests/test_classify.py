@@ -93,3 +93,23 @@ def test_listings_seen_on_the_live_site_that_are_not_for_him():
     for t in ["Postdoc position on quantum memories", "Visiting PhD student: Rydberg atoms", "Postdoctoral fellowship: quantum information"]:
         assert c(t, "Quantum optics.")["relevant"], t
 
+
+
+def test_far_subjects_are_dropped_from_adverts_and_meetings():
+    for t in ("Postdoctoral Researcher in FPGA-based AI for Neutrino Astronomy", "Postdoctoral position in gravitational self-force modelling", "Postdoctoral Research Fellow, Applied AI in Healthcare Operations",
+              "Postdoctoral Research Associate in Experimental Particle Astrophysics", "Postdoc in Strong Gravity", "ACER CoE - PostDoc in Non-Thermal Plasma-Based Hydrogen Production"):
+        assert not c(t, "Astronomy, machine learning, quantum information.")["relevant"], t
+    ev = lambda t: classify_event({"title": t, "declared": ["astro-ph", "quant-ph"], "start_date": "2027-03-01"})["relevant"]
+    for t in ("Tunneling in QFT", "Basics of Quantum Gravity", "HAA meetings testing", "AI for FCC (AI4FCC): heavy flavour", "Dark Matter 2027: From the Smallest to the Largest Scales", "14th Bangkok Workshop on High Energy Theory",
+              "Winter School on Social Robotics, AI and Multimedia", "Quasars and AGN: past, present, and future", "Pippa Cole (Queen Mary) seminar"):
+        assert not ev(t), t
+    for t in ("AI in Astrophysics and Cosmology (ICTS programme)", "The Dynamic Lives and Deaths of Massive Stars", "CASCA 2027", "Quantum Computing in Light-Matter Interfaces (School)", "Astronomical Data Analysis Software & Systems 2027",
+              "Les Houches school: non-linear, imaging and quantum optics", "45th International Workshop on Bayesian Inference and Maximum Entropy", "High Resolution Spectroscopy - Towards the Extremely Large Telescopes", "The resolved stellar population studies of nearby galaxies using the JWST images"):
+        assert ev(t), t
+
+
+def test_a_passing_mention_counts_less():
+    j = c("Postdoctoral Positions in Theoretical Physics", "Our institute works on strings, cold atoms and cosmology.")
+    assert "atoms.neutral" in j["passing"]
+    j = c("Postdoc in cold atoms", "Cold atoms in optical lattices.")
+    assert "atoms.neutral" not in j["passing"]

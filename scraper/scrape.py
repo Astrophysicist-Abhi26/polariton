@@ -69,9 +69,9 @@ COMPANY_GROUPS = {"quantum": "Quantum companies", "ai": "AI labs"}
 ATS_PAGES = {"greenhouse": "https://job-boards.greenhouse.io/{slug}", "lever": "https://jobs.lever.co/{slug}",
              "ashby": "https://jobs.ashbyhq.com/{slug}", "workable": "https://apply.workable.com/{slug}/"}
 OUT_KEYS = ("id", "title", "org", "location", "country", "region", "remote", "url", "apply", "source", "sources", "posted", "deadline",
-            "first_seen", "kind", "sector", "work", "level", "now", "months", "enrolled", "exam", "needs_phd", "visa", "topics", "cv", "pinned", "issue", "carried")
+            "first_seen", "kind", "sector", "work", "level", "now", "months", "enrolled", "exam", "needs_phd", "visa", "topics", "passing", "cv", "pinned", "issue", "carried")
 EVENT_KEYS = ("id", "title", "url", "start", "end", "deadline", "deadline_label", "location", "country", "region", "online", "speaker", "sources", "kind",
-              "topics", "cv", "pinned", "why", "checked", "issue", "first_seen", "carried")
+              "topics", "passing", "cv", "pinned", "why", "checked", "issue", "first_seen", "carried")
 
 
 # ---------------------------------------------------------------------------

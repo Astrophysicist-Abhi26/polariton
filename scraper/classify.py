@@ -67,13 +67,38 @@ NOT_RESEARCH = _rx(
     r"\bnurs(e|ing)\b|\bphysician\b|\bmedical officer\b|\bclinical fellow\b|\bveterinar\w+\b|\bdentist\w*", r"\bdriver\b|\bchef\b|\bcook\b", r"\blibrarian\b", r"\bpolicy\b", r"\bbusiness development\b", r"\btranslator\b", r"\bteaching (faculty|assistant)\b",
     r"\bteacher\b", r"\bmedical (science liaison|representative)\b", r"\bclinical (trial|research) (coordinator|associate)\b")
 # Never a research opening for him, whatever else the title says
-NOT_AN_OPENING = _rx(r"\binformation session\b|\bcareers? (fair|day|event)\b|\bwebinar\b", r"\bpupils?\b|sch[uü]lerprakti|\baudiovisual\b|\bmedia internship\b", r"\bscience (presenter|communication|journalism)\b|\bpublic outreach\b", r"\bresults? (of|for)\b.*\b(interview|exam)", r"\bexam (date|pattern|syllabus)\b",
+NOT_AN_OPENING = _rx(r"\binformation session\b|\bcareers? (fair|day|event)\b|\bwebinar\b", r"\bpupils?\b|sch[uü]lerprakti|\baudiovisual\b|\bmedia internship\b", r"\bscience (presenter|communication|journalism)\b|\bpublic outreach\b", r"\bresults? (of|for)\b.*\b(interview|exam)", r"\bexam (date|pattern|syllabus)\b", r"\bprize lectureship\b|\bcall for nominations\b",
                      r"\b(online|paid|certificate|certified) (course|training|internship program)\b|\bcertification\b", r"\badmit card\b|\bsyllabus\b|\bcut-?offs?\b", r"\bafter (12th|10th)\b",
                      r"\bAI (training|trainer|tutor)\b", r"\bremote AI\b|\bAI (research|expert) contract\b", r"\bREU\b|\bresearch experiences? for undergraduates\b", r"^master'?s (in|of|programme|program)\b", r"\bsummer teaching\b",
                      r"\b(mechanical|electrical|manufacturing|facilities) technician\b|\bproduct management\b|\bstaff\b[^,;:]{0,40}\bengineer\b")
 # Fields next door that share his words (entanglement, inference) but not his work. Kept only when the title itself names something close.
 FAR = _rx(r"\b(string theor\w+|strings|holograph\w*|quantum gravity|quantum fields?|lattice (gauge|field|QCD)|particle (theory|physics|phenomenology)|phenomenology|high[- ]energy (theory|theoretical|physics)|nuclear|neutrinos?|dark matter|colliders?|BSM|beyond the standard model)\b",
           r"\b(cosmolog\w*|early[- ]universe|weak[- ]lensing|galaxy clusters?|line[- ]intensity|gravitational[- ](waves?|physics)|black holes?|spacetime|relativity|AGN|active galactic|21[- ]?cm|theoretical high)\b")
+# Subjects no wording can bring near his work: kept only if the title names stars or quantum light and memory as well.
+HARD_FAR = _rx(r"\bneutrinos?\b|\bself-force\b|\bastroparticle\w*|\bparticle astrophysics\b|\bprimordial\b|\bheavy[- ]ions?\b|\baccelerators?\b|\bhep(-\w+)?\b", r"\b(strong |quantum )?gravity\b|\bGWs?\w*\b",
+               r"\b(health\w*|clinical|patholog\w*|cancer|medicine|biolog\w*|hydrogen production|cyber-?security|biometrics|ecology|robotics)\b", r"\bradiation (instrument|detector)\w*|\bdetector development\b|\bAMS\b|\bhigh[- ]energy astrophysics\b")
+HARD_NEAR = {"qmem.memory", "qmem.eit", "atoms.rydberg", "atoms.neutral", "astro.stellar"}
+# Meetings: open calendars list every corner of physics, so the title of a meeting has to say more
+EVENT_FAR = _rx(r"\b(galax\w+|quasars?|black[- ]holes?|dark (matter|energy|universe|side|sector|ages?)|QFT|QCD|quantum chromo\w+|supersymmetr\w*|superstring|gravit\w+|cosm\w+|neutron stars?|pulsars?|baryon\w*|accret\w+|x-?ray|FRBs?|reioni\w+|lensing|axions?|LHC|flavou?r|proton\w*|"
+                r"nucle\w+|top quark|fundamental physics|jets|LISA|KAGRA|SKA|ngVLA|multi-?messenger|relativistic|symmetries|solitons|lepton\w*|baryonic|high[- ]z|high[- ]redshift|little red dots|detectors?|beam|universe|heavy flavou?r|worldlines?|field theory|EUV)\b")
+EVENT_NEAR = T.CLOSE - {"ml.ml", "ml.bayes", "astro.plasma", "qinfo.computing", "qinfo.hardware"}
+EVENT_JUNK = _rx(r"\btesting\b$|\bunder construction\b|\bjournal club\b|\b(group|collaboration|users'?) meetings?\b|\busers'? (meeting|and affiliates)\b")
+
+
+def far_title(title):
+    near = {sid for sid, _ in T.tag(title or "", "")}
+    return bool((FAR.search(title or "") and not T.CLOSE & near) or (HARD_FAR.search(title or "") and not HARD_NEAR & near))
+
+
+def far_event(title, kind):
+    near = {sid for sid, _ in T.tag(title or "", "")}
+    if "ml.ml" in near and re.search(r"\bastro|\bgalax|\bcosmolog", title, re.I):
+        near.add("astroml.ml")                          # "cosmology with simulations and machine learning"
+    if EVENT_JUNK.search(title or "") or (kind == "talk" and not near - T.CONTEXT_ONLY):
+        return True
+    return far_title(title) and not EVENT_NEAR & near - {"ml.sci"} or bool(EVENT_FAR.search(title or "") and not EVENT_NEAR & near)
+
+
 CHINA_ONLY = _rx(r"\bCSC (funding|scholarship)\b", r"\bChina Scholarship Council\b")
 
 # ── experiments or computer ────────────────────────────────────────────────
@@ -209,7 +234,7 @@ def relevant(title, topics, keep_untagged=False, ai_source=False, kind=""):
     if re.search(r"\bsoftware engineer|\bdata engineer|\bdevops\b|\bfull[- ]stack|\bengineer trainee\b", title or "", re.I):
         return False
     core = [t for t in topics if t not in T.CONTEXT_ONLY]
-    if not keep_untagged and FAR.search(title or "") and not T.CLOSE & {sid for sid, _ in T.tag(title, "")}:
+    if not keep_untagged and far_title(title):
         return False
     if ai_source:                                      # a company board lists hundreds of posts: keep the junior ones
         return kind in ("internship", "project", "fellowship", "phd", "postdoc") and bool(core or T.AI_TOPICS & set(topics) or re.search(r"research|fellow", title or "", re.I))
@@ -238,7 +263,7 @@ def classify(job):
     needs = not for_phd and (kind in ("postdoc", "faculty") or (kind != "phd" and bool(PHD_REQ.search(both)) and not masters) or bool(re.search(r"\bph\.?\s?d\.? only\b", title, re.I)))
     enrolled = kind == "internship" and bool(ENROLLED.search(both))
     job.update(
-        topics=topics, country=where["country"], region=where["region"], remote=where["remote"], sector=sector, kind=kind,
+        topics=topics, passing=[] if hints.get("keep_untagged") else T.passing(title, text[:6000], topics), country=where["country"], region=where["region"], remote=where["remote"], sector=sector, kind=kind,
         work=work_of(title, text), level=level_of(title, text, kind), months=months_of(title, text) if kind != "faculty" else None,
         enrolled=enrolled, now=bool(masters and not needs and not enrolled and kind != "phd"), needs_phd=needs, visa=visa_of(both),
         exam=bool(where["country"] == "IN" and (EXAM.search(both) or re.search(r"\bJRF\b|junior research fellow", title, re.I))),
@@ -294,6 +319,7 @@ def classify_event(e):
     region = where["region"] if where["country"] else ("remote" if online else "unknown")
     a, b = e.get("start_date"), e.get("end_date") or e.get("start_date")
     days = (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days + 1 if a and b else 1
-    e.update(topics=topics, country=where["country"], region=region, online=online, kind=event_kind(title, e.get("raw_type"), days),
-             relevant=bool(e.get("pinned") or ((core or quantum or astro or ai) and not PREDATORY.search(title))))
+    kind = event_kind(title, e.get("raw_type"), days)
+    e.update(topics=topics, passing=[] if e.get("pinned") else T.passing(title, text[:4000], topics), country=where["country"], region=region, online=online, kind=kind,
+             relevant=bool(e.get("pinned") or ((core or quantum or astro or ai) and not PREDATORY.search(title) and not far_event(title, kind))))
     return e

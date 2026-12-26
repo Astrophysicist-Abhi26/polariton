@@ -9,7 +9,7 @@ instant; tests/test_profiles.py runs both and checks they agree.
 Score of a position for a profile
 ---------------------------------
   w(tag)   weight of the most specific node in `interests` that is the tag itself or
-           its field; unlisted -> ignored
+           its field; unlisted -> ignored; 0.55 of it when the topic is only mentioned in passing
   best     highest positive w over the position's topics; second = highest positive w
            from a different field
   raw    = best + cross_field * second
@@ -40,6 +40,7 @@ PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "profiles.yaml")
 LEVELS = {"top": 100, "very_high": 85, "high": 70, "medium": 45, "low": 20, "none": 0, "avoid": -40}
 SOFT_CAP = 75.0
 PIN_FLOOR = 60
+PASSING = 0.55                                         # a topic the advert names only once, in its text
 TABLES = {"kinds": ("kind", KINDS), "sectors": ("sector", SECTORS), "works": ("work", WORKS),
           "regions": ("region", REGIONS), "visa": ("visa", VISA)}
 PROFILE_KEYS = {"label", "blurb", "interests", "cross_field", "kinds", "sectors", "works", "regions", "now", "short",
@@ -122,6 +123,7 @@ def score(job, prof):
     for t in job.get("topics") or []:
         w = weight_for(t, prof["interests"])
         if w is not None:
+            w = w * PASSING if w > 0 and t in (job.get("passing") or []) else w
             weighted.append((w, T.field_of(t), t))
     pos = sorted((x for x in weighted if x[0] > 0), key=lambda x: -x[0])
     if not pos:
@@ -159,7 +161,7 @@ def score(job, prof):
     if prof["cv"] and cv:
         pts = prof["cv"] * cv
         raw += pts
-        reasons.append(["Close to his work", pts])
+        reasons.append(["Close to your work", pts])
     if prof["network"]:
         hay = fold((job.get("org") or "") + " " + (job.get("location") or ""))
         for pat, bonus in prof["network"]:

@@ -39,7 +39,7 @@ SUBFIELDS = {
     "qinfo.general": ("Quantum science (general)", [r"!\bquantum (technolog\w*|science\w*|physics|research|phenomena|matter|materials)\b", r"@\bquantum\b(?! chemistry)", r"~\bquantum\b"]),
     # ── AI for stars ───────────────────────────────────────────────────────
     "astroml.ml": ("Machine learning in astronomy", [r"!\b(machine|deep) learning (for|in|and) (astro\w*|cosmolog\w*|stellar)\b", r"!\bastro-?informatics\b", r"!\bastro-?statistics\b", r"!\b(machine|deep) learning\b[^.]{0,40}\b(stars?|stellar|galax\w+|exo-?planets?|spectr\w+|telescopes?|astronom\w+)\b", r"!\b(astro\w*|cosmolog\w*) (and|&|with) (machine learning|artificial intelligence|AI|data science)\b", r"!\b(AI|artificial intelligence) (for|in) (astro\w*|cosmolog\w*)", r"!\bsimulation[- ]based inference\b"]),
-    "astro.stellar": ("Stars & stellar parameters", [r"!\bstellar (parameters?|astrophysics|physics|spectr\w+|evolution|populations?|structure|activity|atmospheres?|abundances?|ages?|labels?|astronomy)\b", r"!\b(young|cool|low-mass|massive|variable|binary) stars?\b|\b(brown|M|ultracool) dwarfs?\b", r"!\bgalactic archa?eolog\w*", r"!\b(4MOST|SDSS-V|LAMOST|APOGEE|GALAH|Gaia-ESO)\b", r"!\bcepheids?\b|\bRR Lyrae\b", r"!\bastero-?seismolog\w*", r"!\bvariable stars?\b", r"!\bGaia (DR\d|data|mission|spectr\w+)\b", r"\bstars?\b", r"\bspectroscop(y|ic) surveys?\b"]),
+    "astro.stellar": ("Stars & stellar parameters", [r"!\bstellar (parameters?|astrophysics|physics|spectr\w+|evolution|populations?|structure|activity|atmospheres?|abundances?|ages?|labels?|astronomy)\b", r"!\b(young|cool|low-mass|massive|variable|binary) stars?\b|\b(white|brown|M|ultracool) dwarfs?\b", r"!\bgalactic archa?eolog\w*", r"!\b(4MOST|SDSS-V|LAMOST|APOGEE|GALAH|Gaia-ESO)\b", r"!\bcepheids?\b|\bRR Lyrae\b", r"!\bastero-?seismolog\w*", r"!\bvariable stars?\b", r"!\bGaia (DR\d|data|mission|spectr\w+)\b", r"\bstars?\b", r"\bspectroscop(y|ic) surveys?\b"]),
     "astro.exoplanets": ("Exoplanets", [r"!\bexo-?planet\w*"]),
     "astro.plasma": ("Plasma, solar & MHD", [r"!\bmagneto-?hydrodynamic\w*|\bMHD\b", r"!\bsolar physics\b|\bheliophysics\b", r"!\bplasma (physics|astrophysics)\b", r"\bplasmas?\b"]),
     "astro.general": ("Astronomy & astrophysics", [r"!\bastronom\w*", r"!\bastro-?physic\w*", r"!\bcosmolog\w*", r"!\bgalax(y|ies)\b", r"!\btelescopes?\b", r"!\b(gravitational waves?|black holes?|neutron stars?)\b"]),
@@ -87,6 +87,16 @@ NODES = set(FIELDS) | set(SUBFIELDS)
 
 def label(node):
     return SUBFIELDS[node][0] if node in SUBFIELDS else FIELDS.get(node, node)
+
+
+def passing(title, text, topics):
+    """The topics a posting mentions once in its text and never in its title: a list of a big institute's interests, not the job."""
+    out = []
+    for sid in topics:
+        pats = COMPILED.get(sid) or []
+        if not any(rx.search(title or "") for _, _, _, rx in pats) and sum(len(rx.findall(text or "")) for _, generic, only, rx in pats if not generic and not only) <= 1:
+            out.append(sid)
+    return out
 
 
 def tag(title, text):

@@ -5,4 +5,4 @@ companies:
   - {name: PsiQuantum, ats: greenhouse, slug: psiquantum, group: quantum, verified: true}
   - {name: IonQ, ats: greenhouse, slug: ionq, group: quantum, verified: true}
   - {name: QuEra Computing, ats: greenhouse, slug: queracomputinginc, group: quantum, verified: true}
-  - {name: Riverlane, ats: greenhouse, slug: riverlane, group: quantum, verified: false}
+  - {name: Riverlane, ats: greenhouse, slug: riverlane, group: quantum, verified: true}
