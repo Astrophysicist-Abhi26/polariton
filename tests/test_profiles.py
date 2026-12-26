@@ -14,10 +14,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def items():
-    base = [("PhD position in quantum memory", "Electromagnetically induced transparency and Rydberg atoms", "University of Stuttgart", "Stuttgart, Germany", {}),
-            ("Quantum optics internship", "Six months. A Master's degree is enough.", "OIST", "Okinawa, Japan", {}),
-            ("PhD in plant ecology", "Field work", "X", "Tucson, AZ", {}), ("PhD in quantum optics", "Only open to UK students.", "Y", "London, UK", {}),
-            ("PhD: machine learning for stellar spectra", "Bayesian neural networks in Python for stellar parameters", "Uppsala University", "Uppsala, Sweden", {})]
+    base = [("Postdoc in quantum memory", "Electromagnetically induced transparency and Rydberg atoms", "University of Stuttgart", "Stuttgart, Germany", {}),
+            ("Quantum optics internship", "Six months, for PhD students.", "OIST", "Okinawa, Japan", {}),
+            ("Postdoc in plant ecology", "Field work", "X", "Tucson, AZ", {}), ("Postdoc in quantum optics", "Only open to UK students.", "Y", "London, UK", {}),
+            ("Postdoc: machine learning for stellar spectra", "Bayesian neural networks in Python for stellar parameters", "Uppsala University", "Uppsala, Sweden", {})]
     out = [classify({"title": t, "description": d, "org": o, "location": loc, "hints": h}) for t, d, o, loc, h in base]
     out[0]["cv"] = 0.62
     out[4]["pinned"] = True
@@ -32,8 +32,8 @@ def test_rankings_do_what_they_say():
     s = {pid: [P.score(x, p)[0] for x in j] for pid, p in pr.items()}
     assert s["quantum"][0] > 80 and s["quantum"][0] > s["quantum"][3] and s["quantum"][0] > s["quantum"][2]
     assert s["astro-ml"][4] > s["astro-ml"][0]                          # the switch really does re-rank
-    assert s["phd-only"][0] > 80 > s["phd-only"][1]
-    assert s["before-phd"][1] > s["before-phd"][4] and s["before-phd"][5] > s["before-phd"][4]          # an internship and a school beat a PhD
+    assert s["postdoc-only"][0] > 80 > s["postdoc-only"][1]
+    assert s["short-stays"][1] > s["short-stays"][4] and s["short-stays"][5] > s["short-stays"][4]      # a visit and a school beat a postdoc
 
 
 def test_browser_and_python_scores_agree():

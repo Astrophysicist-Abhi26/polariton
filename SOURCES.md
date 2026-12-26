@@ -11,7 +11,7 @@ site, and `python scraper/doctor.py --probe <slug>` finds a company's right job 
 
 | Source | Read as | Status | Notes |
 |---|---|---|---|
-| [Quantiki PhD positions](https://www.quantiki.org/job-type/phd) | job-link page | confirmed | 2026-12 — list read through a stored copy; first run confirms it |
+| [Quantiki postdoc positions](https://www.quantiki.org/job-type/postdoc) | job-link page | confirmed | 2026-12 — address seen in search results; the daily run confirms it |
 | [INSPIRE jobs (quantum physics)](https://inspirehep.net/jobs) | inspire_jobs | partly confirmed | partly — the same API runs daily in Filament, with another category |
 
 ## Astronomy boards

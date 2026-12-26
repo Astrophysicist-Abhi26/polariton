@@ -3,7 +3,7 @@ Turns one raw posting into the features the site filters and ranks on.
 
   topics     sub-field ids from taxonomy.py
   kind       phd | project | internship | fellowship | scientist | other | postdoc | faculty
-             (postdoc and faculty posts are recognised so that the pipeline can drop them, see site.yaml)
+             (the kinds listed under drop_kinds in site.yaml are recognised so that the pipeline can drop them)
   now        True when a Master's (BS-MS) or Bachelor's degree is enough
   exam       True when an Indian post asks for NET, GATE or a similar national exam
   months     length of the stay or contract in months, when the text says
@@ -35,6 +35,9 @@ ALL_KINDS = {**KINDS, **EVENT_KINDS}
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.yaml"), encoding="utf-8") as _f:
     SITE = yaml.safe_load(_f)
 DROP_KINDS = set(SITE.get("drop_kinds") or [])
+INTERNS_FOR = SITE.get("internships_for")
+PHD_STUDENTS = re.compile(r"\b(ph\.?\s?d\.?|doctoral|graduate)[- ](students?|candidates?|researchers?|interns?|internships?|level)\b|\b(pursuing|enrolled (in|for)|working towards?|studying (for|towards)|completing) (a |an |your )?(ph\.?\s?d|doctora)"
+                          r"|\b(m\.?s\.?|msc|master'?s?)\s*(/|or|and)\s*ph\.?\s?d\b|\bvisiting (ph\.?\s?d|doctoral|student|researcher|scholar)\w*|\bpre-?doctoral\b", re.I)
 SECTORS = {"academic": "Universities & institutes", "industry": "Companies", "quantum": "Quantum companies", "ai": "AI labs", "nonprofit": "Foundations & non-profits"}
 WORKS = {"wet": "Experiments", "hybrid": "Experiments + analysis", "dry": "Computational", "unknown": "Not stated"}
 VISA = {"sponsors": "Visa support or all nationalities", "restricted": "May exclude Indian applicants", "unknown": "Not stated"}
@@ -50,7 +53,7 @@ POSTDOC = _rx(r"\bpost-?\s?docs?\b", r"\bpost-?\s?doctoral\b", r"\bpostdoktor\w*
 PHD_TITLE = _rx(r"\bph\.?\s?d\.?\b(?![- ]level)", r"(?<!post)(?<!post-)(?<!post )(?<!pre)(?<!pre-)\bdoctoral (candidate|student|researcher|position|scholarship|programme|program|fellow(ship)?|training|project)s?\b",
                 r"\bstudentships?\b", r"\b(doktorand|doctorant|promovend)\w*", r"\bdphil\b", r"\bearly[- ]stage researcher\b")
 INTERN = _rx(r"\bintern(ship)?s?\b", r"\bmaster'?s? (thesis|student|project)\b", r"\bundergraduate\b", r"\bsummer (student|research|program|programme|fellow|project)\w*\b", r"\btrainee(ship)?s?\b", r"\bco-?op\b",
-             r"\bvisiting (student|scholar|researcher)s?\b", r"\bpraktik\w*", r"\bapprentice\w*", r"\bstudent assistant\b")
+             r"\bvisiting (ph\.?\s?d\.? |doctoral |graduate )?(student|scholar|researcher)s?\b", r"\bpraktik\w*", r"\bapprentice\w*", r"\bstudent assistant\b")
 PROJECT = _rx(r"\bJRF\b|\bjunior research fellow", r"\bSRF\b|\bsenior research fellow", r"\bproject (associate|assistant|fellow|engineer|staff|trainee|technician)\b", r"\bresearch (assistant|technician|specialist)s?\b",
               r"\b(lab(oratory)? |technical )?(technicians?|assistant)\b", r"\bpre-?doctoral\b|\bpre-?doc\b", r"\blab(oratory)? (manager|assistant|specialist)\b", r"\bresearch associate[- ]?(i|1)\b", r"\bpost-?bac\w*", r"\bjunior (researcher|scientist)\b")
 FACULTY = _rx(r"\bprofessor(ship)?s?\b", r"\blecturer\b", r"\btenure\w*\b", r"\bgroup leaders?\b", r"\bprincipal investigator\b", r"\bfaculty\b(?! of)", r"\bprofessur\b", r"\binstructor\b", r"\bdepartment head\b|\bhead of\b|\bchair\b|\bdirector\b|\bchief\b|\bdean\b")
@@ -128,8 +131,8 @@ def kind_of(title, text, hint=None, country="", sector=""):
         return "faculty"
     if re.search(r"\b(JRF|junior research fellow)", t, re.I) or (re.search(r"\b(SRF|senior research fellow)\b", t, re.I) and country == "IN"):
         return "project"
-    if phd and pd:                                     # "PhD or postdoc position": open to him too
-        return "phd"
+    if phd and pd:                                     # "PhD or postdoc position": take the half that is kept
+        return "postdoc" if "phd" in DROP_KINDS else "phd"
     if INTERN.search(t) and not pd:
         return "internship"
     if phd:
@@ -204,7 +207,7 @@ def relevant(title, topics, keep_untagged=False, ai_source=False, kind=""):
         return False
     core = [t for t in topics if t not in T.CONTEXT_ONLY]
     if ai_source:                                      # a company board lists hundreds of posts: keep the junior ones
-        return kind in ("internship", "project", "fellowship", "phd") and bool(core or T.AI_TOPICS & set(topics) or re.search(r"research|fellow", title or "", re.I))
+        return kind in ("internship", "project", "fellowship", "phd", "postdoc") and bool(core or T.AI_TOPICS & set(topics) or re.search(r"research|fellow", title or "", re.I))
     return bool(core) or keep_untagged
 
 
@@ -226,7 +229,8 @@ def classify(job):
     sector = sector_of(job.get("org", ""), hints.get("sector"))
     kind = kind_of(title, text, hints.get("kind"), where["country"], sector)
     masters = bool(MASTERS_OK.search(both))
-    needs = kind in ("postdoc", "faculty") or (kind != "phd" and bool(PHD_REQ.search(both)) and not masters) or bool(re.search(r"\bph\.?\s?d\.? only\b", title, re.I))
+    for_phd = kind == "internship" and bool(PHD_STUDENTS.search(both))
+    needs = not for_phd and (kind in ("postdoc", "faculty") or (kind != "phd" and bool(PHD_REQ.search(both)) and not masters) or bool(re.search(r"\bph\.?\s?d\.? only\b", title, re.I)))
     enrolled = kind == "internship" and bool(ENROLLED.search(both))
     job.update(
         topics=topics, country=where["country"], region=where["region"], remote=where["remote"], sector=sector, kind=kind,
@@ -234,7 +238,8 @@ def classify(job):
         enrolled=enrolled, now=bool(masters and not needs and not enrolled and kind != "phd"), needs_phd=needs, visa=visa_of(both),
         exam=bool(where["country"] == "IN" and (EXAM.search(both) or re.search(r"\bJRF\b|junior research fellow", title, re.I))),
         relevant=relevant(title, topics, hints.get("keep_untagged", False), hints.get("sector") in ("ai", "quantum"), kind) and kind not in DROP_KINDS and not CHINA_ONLY.search(text)
-        and not (needs and kind in ("internship", "scientist", "other")))
+        and not (needs and kind in ("internship", "scientist", "other"))
+        and not (INTERNS_FOR == "phd" and kind == "internship" and not hints.get("keep_untagged") and not PHD_STUDENTS.search(both)))
     return job
 
 

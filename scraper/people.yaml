@@ -1,0 +1,260 @@
+# People whose work is close to his, to write to about a collaboration or a visit.
+#   group    theory | labs | memory | qram | stars
+#   start    true for the few to write to first
+#   why      what connects their work to his
+#   idea     something concrete to propose or ask
+#   page     an official or public profile page; e-mail addresses are looked up there, never stored here
+#   paper    one recent paper, so the first letter can mention something real
+# Affiliations and papers were taken on 26 December 2026 from university pages, alphaXiv profiles and arXiv.
+# Not every profile link was opened one by one.
+people:
+# ── Rydberg photons and gates, theory ──────────────────────────────────────
+- id: petrosyan
+  group: theory
+  start: true
+  name: David Petrosyan
+  role: Research Director
+  institute: IESL-FORTH
+  city: Heraklion
+  country: GR
+  why: Theory of single photons interacting through Rydberg atoms. He co-wrote the photon-interaction theory that your photon-interaction QRAM builds on.
+  idea: Ask whether your gate still works once absorption and pulse shapes are included, and offer to do that calculation.
+  page: https://www.iesl.forth.gr/el/node/164
+  paper: {title: Rydberg-mediated microwave-to-optical transduction with tunable bandwidth, url: "https://arxiv.org/abs/2610.03965", year: 2026}
+- id: fleischhauer
+  group: theory
+  name: Michael Fleischhauer
+  role: Professor of Theoretical Physics
+  institute: RPTU Kaiserslautern-Landau
+  city: Kaiserslautern
+  country: DE
+  why: Dark-state polaritons and slow light are the ground your travelling-memory work stands on. His recent Wigner-function methods also meet your Master's.
+  idea: One sharp question about steering a moving polariton with standing-wave control in a solid.
+  page: http://www.physik.uni-kl.de/agfleischhauer
+  paper: {title: Path integral approach to the truncated Wigner approximation of driven-dissipative spins, url: "https://arxiv.org/abs/2607.26029", year: 2026}
+- id: pohl
+  group: theory
+  name: Thomas Pohl
+  role: University Professor, Theory of Light-Matter Interaction
+  institute: TU Wien
+  city: Vienna
+  country: AT
+  why: Theory of strongly interacting photons and dissipative Rydberg arrays, close to both of your QRAM designs.
+  idea: Propose a study of how losses limit a Rydberg-based quantum router.
+  page: https://www.alphaxiv.org/@thomas-pohl
+  paper: {title: Kinetic Slush in Dissipative Rydberg Arrays, url: "https://arxiv.org/abs/2610.36661", year: 2026}
+- id: weibin-li
+  group: theory
+  name: Weibin Li
+  role: Associate Professor
+  institute: University of Nottingham
+  city: Nottingham
+  country: GB
+  why: Rydberg many-body theory, lately with machine learning used to calibrate a Rydberg simulator. Both of your halves at once.
+  idea: Offer Bayesian uncertainty estimates for the calibration of a simulator.
+  page: http://www.cap-theory.org/
+  paper: {title: Calibrating Rydberg atom quantum simulator from many-body dynamics using diffusion transformer, url: "https://arxiv.org/abs/2612.25270", year: 2026}
+- id: nath
+  group: theory
+  start: true
+  name: Rejish Nath
+  role: Professor
+  institute: IISER Pune
+  city: Pune
+  country: IN
+  why: Rydberg theory in India, on blockade, macrodimers and entanglement in atom arrays. Visiting needs no visa and little money.
+  idea: Ask for a short visit to work through the blockade model in your QRAM router.
+  page: https://www.iiserpune.ac.in/research/department/physics/people/faculty/regular-faculty/rejish-nath/309
+  paper: {title: Engineering genuine multipartite entanglement in Rydberg atom arrays using a mobile atom, url: "https://arxiv.org/abs/2612.01486", year: 2026}
+# ── Rydberg quantum optics, experiment ─────────────────────────────────────
+- id: firstenberg
+  group: labs
+  name: Ofer Firstenberg
+  role: Professor of Physics
+  institute: Weizmann Institute of Science
+  city: Rehovot
+  country: IL
+  why: Measures photons interacting through Rydberg blockade, the effect your gates rely on.
+  idea: Offer to model one of their geometries, and ask which number limits a real photon-photon gate.
+  page: http://webhome.weizmann.ac.il/home/feofer/
+  paper: {title: Spatial correlations of photons interacting via transverse Rydberg blockade, url: "https://arxiv.org/abs/2609.00348", year: 2026}
+- id: hofferberth
+  group: labs
+  name: Sebastian Hofferberth
+  role: Professor of Physics
+  institute: University of Bonn
+  city: Bonn
+  country: DE
+  why: Rydberg quantum optics experiments, and a co-author of PairInteraction, an open toolkit for Rydberg interactions.
+  idea: A coding contribution to PairInteraction is a concrete short project that shows your work.
+  page: http://nqo.iap.uni-bonn.de/
+  paper: {title: The PairInteraction Toolkit for Modeling Rydberg Physics in Alkali and Alkaline-Earth-Like Atoms, url: "https://arxiv.org/abs/2605.14993", year: 2026}
+- id: adams
+  group: labs
+  name: C. Stuart Adams
+  role: Professor
+  institute: Durham University
+  city: Durham
+  country: GB
+  why: A long-standing leader in Rydberg nonlinear quantum optics.
+  idea: Ask which of your two QRAM routes looks more realistic in a warm or cold vapour.
+  page: https://www.alphaxiv.org/@c-stuart-adams
+  paper: {title: Observation of a Förster Resonance in a Heated Rydberg Atom Ensemble, url: "https://arxiv.org/abs/2611.34729", year: 2026}
+- id: kanhaiya-pandey
+  group: labs
+  name: Kanhaiya Pandey
+  role: Faculty, Department of Physics
+  institute: IIT Guwahati
+  city: Guwahati
+  country: IN
+  why: His lab works on Rydberg blockade, EIT and slow and stored light, so ideas can meet an experiment in India.
+  idea: Ask whether one stage of your scheme could be tested in a rubidium vapour.
+  page: https://iitg.ac.in/kanhaiyapandey/research.html
+# ── quantum memory and EIT ─────────────────────────────────────────────────
+- id: halfmann
+  group: memory
+  start: true
+  name: Thomas Halfmann
+  role: Professor, Institute of Applied Physics
+  institute: TU Darmstadt
+  city: Darmstadt
+  country: DE
+  why: Stores light by EIT in rare-earth doped crystals, the experiment closest to your travelling polariton memory in a solid.
+  idea: Ask how your standing-wave control would behave with the linewidths and fields of their crystal.
+  page: https://www.iap.tu-darmstadt.de/nlq/projects_nlq/project_light_storage_nlq/index.en.jsp
+- id: afzelius
+  group: memory
+  name: Mikael Afzelius
+  role: Senior Lecturer
+  institute: University of Geneva
+  city: Geneva
+  country: CH
+  why: Rare-earth quantum memories with long storage and many modes, including a recent study of how to quantify memory fidelity.
+  idea: Evaluate your protocol with their fidelity measure and ask what they think of the result.
+  page: https://www.alphaxiv.org/@mikael-afzelius
+  paper: {title: Quantifying the fidelity of a quantum memory, url: "https://arxiv.org/abs/2610.08445", year: 2026}
+- id: ite-yu
+  group: memory
+  name: Ite A. Yu
+  role: Department of Physics
+  institute: National Tsing Hua University
+  city: Hsinchu
+  country: TW
+  why: EIT memory and dark-state polaritons, including recent work on trapping them.
+  idea: Compare your way of holding a moving polariton with their mass-trap idea.
+  page: https://www.alphaxiv.org/@ite-a-yu
+  paper: {title: Inhomogeneous mass trap for dark-state polaritons in atomic media, url: "https://arxiv.org/abs/2603.18451", year: 2026}
+- id: tarak-dey
+  group: memory
+  name: Tarak Nath Dey
+  role: Professor
+  institute: IIT Guwahati
+  city: Guwahati
+  country: IN
+  why: Theory of EIT and light propagation in atomic media. His recent papers lean to cavity and circuit QED.
+  idea: Ask for comments on the propagation equations of your solid-state memory.
+  page: https://fac.iitg.ac.in/tarak.dey/Welcome.html
+  paper: {title: Coherent Control of Population and Quantum Coherence in Superconducting Circuits, url: "https://arxiv.org/abs/2602.23975", year: 2026}
+# ── quantum random access memory ───────────────────────────────────────────
+- id: sakai
+  group: qram
+  start: true
+  name: Kazumitsu Sakai
+  role: Department of Physics
+  institute: Tokyo University of Science
+  city: Tokyo
+  country: JP
+  why: With R. Asaka he proposed the quantum-walk QRAM that your work gives a Rydberg-atom route to.
+  idea: Send your physical implementation and ask which assumption of their walk it breaks. Check his current page before writing.
+  page: https://nrid.nii.ac.jp/en/nrid/1000010397028
+  paper: {title: Quantum random access memory via quantum walk, url: "https://arxiv.org/abs/2008.13365", year: 2020}
+- id: yongshan-ding
+  group: qram
+  name: Yongshan Ding
+  role: Assistant Professor, Applied Physics
+  institute: Yale University
+  city: New Haven
+  country: US
+  why: QRAM architecture and error correction, the system-level questions a hardware proposal must answer.
+  idea: Ask what error budget your router would need to be useful inside their architecture.
+  page: https://www.yongshanding.com/
+  paper: {title: Error-Corrected QRAM Queries with One-Fault-Tolerant CSWAP Gates, url: "https://arxiv.org/abs/2610.17185", year: 2026}
+# ── machine learning for stars ─────────────────────────────────────────────
+- id: bovy
+  group: stars
+  start: true
+  name: Jo Bovy
+  role: Professor of Astronomy and Astrophysics
+  institute: University of Toronto
+  city: Toronto
+  country: CA
+  why: His group built astroNN, Bayesian neural networks for stellar spectra. The closest method match to your PhD.
+  idea: Show how your uncertainties compare with theirs on the same stars.
+  page: https://astro.utoronto.ca/~bovy
+  paper: {title: "galpy with differentiable, accelerated backends: galactic dynamics in jax and PyTorch", url: "https://arxiv.org/abs/2611.14614", year: 2026}
+- id: ting
+  group: stars
+  name: Yuan-Sen Ting
+  role: Associate Professor of Astrophysics
+  institute: The Ohio State University
+  city: Columbus
+  country: US
+  why: Machine learning for stellar spectroscopy, from labels for large surveys to newer language-model methods.
+  idea: Offer your uncertainty estimates for a survey pipeline and ask what they would need.
+  page: https://www.ysting.space/
+  paper: {title: Independent Verification of Public 4MOST Data and of the 4MOST Level 1 Products, url: "https://arxiv.org/abs/2612.23084", year: 2026}
+- id: sanders
+  group: stars
+  name: Jason Sanders
+  role: Associate Professor of Astrophysics
+  institute: University College London
+  city: London
+  country: GB
+  why: Stellar parameters with uncertainties from neural networks applied to Gaia low-resolution spectra.
+  idea: Test your network on their kind of data and ask about the cases where the two disagree.
+  page: https://www.homepages.ucl.ac.uk/~ucapjls/
+  paper: {title: Stellar Atmospheric Parameters From Gaia BP/RP Spectra using Uncertain Neural Networks, url: "https://arxiv.org/abs/2405.10699", year: 2024}
+
+# A first letter to adapt. Keep it short; attach a CV and, if possible, one figure.
+templates:
+- id: collaborate
+  name: Asking to collaborate
+  subject: "PhD student working on [topic]: a question about your work on [their paper's topic]"
+  body: |
+    Dear Professor [surname],
+
+    I am a PhD student at the S. N. Bose National Centre for Basic Sciences, Kolkata. I work on [one line].
+
+    I read your paper "[title]" and [one specific thing you noticed or could not work out].
+
+    In my own work, [one result, in one sentence, with a number if you have one]. I think it connects to yours because [one sentence].
+
+    Would you be open to a short call, or to looking at a two-page note? I would be glad to take on a small, well-defined problem.
+
+    With kind regards,
+    [name]
+    [link to your papers]
+- id: visit
+  name: Asking about a short visit
+  subject: "Short research visit (3 to 4 months) on [topic]"
+  body: |
+    Dear Professor [surname],
+
+    I am a PhD student at the S. N. Bose National Centre for Basic Sciences, Kolkata, working on [one line].
+
+    I would like to spend 3 to 4 months in your group on [a concrete problem]. I have done [two things that show you can do it].
+
+    I am looking at [name of the fellowship] to fund the visit, which needs a confirmation from a host. Would you be willing to discuss whether this fits your group?
+
+    My CV is attached. With kind regards,
+    [name]
+- id: followup
+  name: One polite follow-up
+  subject: "Re: [your first subject line]"
+  body: |
+    Dear Professor [surname],
+
+    A short follow-up to my message of [date], in case it was buried. I would still be glad to hear whether [your one question].
+
+    With kind regards,
+    [name]

@@ -1,92 +1,136 @@
-# Standing programmes worth applying to directly. Shown in the "Programmes" tab.
-#   kind      phd | labs (groups to write to) | internship | fellowship (money and scholarships)
+# Short projects and visits he can apply for during the PhD, and postdoc fellowships to plan for.
+#   kind      short (a few weeks to a year away, during the PhD) | fellowship (postdoc fellowships, after the PhD)
 #   windows   [{label, opens, deadline, checked}] only when the date was read on the official site or a listing of the call
 #   verified  true when the page and summary were checked. Everything else links to the official page and says so.
-#   final     true when the page says that students who have not finished their degree can apply
 programmes:
-- id: ista
-  kind: phd
-  name: ISTA Graduate School
-  funder: Institute of Science and Technology Austria, Klosterneuburg
-  region: europe
-  length: Starts 15 September 2027
-  url: https://phd.ista.ac.at/phd-application-admission/
-  who: Bachelor's or Master's students in any natural science, mathematics or computer science. Closes at 3 pm Vienna time.
-  fit: One application covers quantum science, astrophysics and machine learning, with rotations before you choose a group. Both halves of your work fit.
-  windows: [{label: 2027 intake, deadline: 2027-01-08, checked: 2026-12-26}]
+- id: gsoc-2027
+  kind: short
+  name: Google Summer of Code 2027
+  funder: Google, with open-source science projects
+  region: global
+  length: 12 weeks or more, remote, paid
+  url: https://developers.google.com/open-source/gsoc/resources/downloads/GSoC2027Presentation.pdf
+  who: Students and newcomers to open source. Organisations apply from 18 January to 2 February 2027, so the 2027 project list is not out yet. Ask your institute whether you may take a stipend alongside your fellowship.
+  fit: Real coding problems without leaving Kolkata. QuTiP (simulating quantum optics) and ML4SCI (machine learning for science) have taken part before.
+  windows: [{label: Proposals, opens: 2027-03-15, deadline: 2027-03-30, checked: 2026-12-26}]
   verified: true
-- id: mqv
-  kind: phd
-  name: Munich Quantum Valley and MCQST doctoral fellowships
-  funder: Munich Quantum Valley, with the Munich Center for Quantum Science and Technology
-  region: europe
-  length: Fully funded, one shared application portal
-  url: https://www.munich-quantum-valley.de/doctoral-fellowships
-  who: A Master's in physics or a neighbouring subject. Very selective; MQV awards about five fellowships a year, and winners then find a supervisor.
-  fit: Neutral atoms, Rydberg arrays, quantum memories and networks are all worked on in Munich and Garching.
-  windows: [{label: 2027 call, opens: 2026-10-15, deadline: 2027-01-11, checked: 2026-12-26}]
+- id: flatiron-cca
+  kind: short
+  name: CCA Pre-Doctoral Program
+  funder: Flatiron Institute, New York
+  region: north-america
+  length: About 5 months, paid
+  url: https://www.simonsfoundation.org/flatiron-institute-center-for-computational-astrophysics-pre-doctoral-program/
+  who: PhD students from anywhere. The advert opens on 1 March each year and asks for your supervisor's support.
+  fit: The strongest route for your stellar-parameter work, among people who build machine learning for astronomy.
   verified: true
-- id: qistgrad
-  kind: phd
-  name: QISTgrad, Copenhagen
-  funder: University of Copenhagen and DTU, funded by the Villum Fonden
-  region: europe
-  length: 3 years, expected start 1 September 2027
-  url: https://qistgrad.ku.dk/apply-for-fellowship/
-  who: A Master's, finished or nearly, and no PhD yet. You design the project with a supervisor at either university, so contact one before applying.
-  fit: Light and matter interfaces and quantum memory are long-standing strengths in Copenhagen. Your four papers make a natural project.
-  windows: [{label: Second call, deadline: 2027-01-18, checked: 2026-12-26}]
+- id: mitacs-gra
+  kind: short
+  name: Mitacs Globalink Research Award
+  funder: Mitacs, Canada
+  region: north-america
+  length: 12 to 24 weeks
+  url: https://www.mitacs.ca/en/programs/globalink-research-award
+  who: Graduate students going to a Canadian university. A professor there applies with you, at least 16 weeks before you want to start. Ask Mitacs first whether S. N. Bose counts as an eligible home institution.
+  fit: A defined project with a Canadian group. The award of CAD 6,000 goes through the Canadian university.
   verified: true
-- id: aqt
-  kind: phd
-  name: CDT in Applied Quantum Technologies
-  funder: Strathclyde, Glasgow and Heriot-Watt, funded by EPSRC
+- id: daad-short
+  kind: short
+  name: DAAD Short-Term Research Grant
+  funder: DAAD, Germany
   region: europe
-  length: 4 years, October 2027, 18 studentships
-  url: https://www.jobs.ac.uk/job/DTO967/
-  who: UK and international students. The advert mentions an international fee waiver; places for overseas students are limited. Degree rules are on each project page.
-  fit: Cold atoms, quantum sensing, computing and communication, with a shared first-year training programme.
-  windows: [{label: 2027 entry, deadline: 2027-01-31, checked: 2026-12-26}]
+  length: 1 to 6 months
+  url: https://daad.de/go/en/stipa50015434
+  who: Doctoral students with a German host who confirms a place. Check first, because the rule as last read says the PhD should have started no more than three years before the deadline.
+  fit: Would suit a visit to Darmstadt or Kaiserslautern, if your registration date still fits.
   verified: true
-- id: genq
-  kind: phd
-  name: Gen-Q doctoral positions
-  funder: Eucor, The European Campus (co-funded by the EU)
+- id: ernst-mach
+  kind: short
+  name: Ernst Mach Grant, worldwide
+  funder: OeAD, Austria
   region: europe
-  length: 8 positions, funded until 30 September 2030
-  url: https://academicpositions.com/ad/eucor-the-european-campus/2026/gen-q-8-doctoral-positions-in-quantum-sciences-and-technology/256479
-  who: Third call. EU co-funded calls of this kind usually have a mobility rule on where you lived recently, so read the conditions first.
-  fit: Noise in quantum devices, scaling up qubits and sensors, and quantum hardware.
-  windows: [{label: Third call, opens: 2027-01-05, deadline: 2027-02-11, checked: 2026-12-26}]
+  length: 1 to 9 months
+  url: https://oead.at/en/to-austria/grants-and-scholarships/ernst-mach-grant/
+  who: PhD students enrolled outside Austria, aged 35 or under. EUR 1,300 a month. The call for 2027/28 closed on 1 December 2026, so this is for a later year.
+  fit: The way to spend a few months with a group at TU Wien or elsewhere in Austria.
   verified: true
-- id: imprs-qdc
-  kind: phd
-  name: IMPRS for Quantum Dynamics and Control
-  funder: Max Planck Institute for the Physics of Complex Systems, Dresden
+- id: swiss-research
+  kind: short
+  name: Swiss Government Excellence Research Fellowship
+  funder: Swiss Confederation
   region: europe
-  length: Two rounds a year
-  url: https://www.imprs-pks.mpg.de/application/application-procedure
-  who: A degree certificate, transcripts, two references and proof of English (TOEFL, IELTS or similar).
-  fit: Theory of light, atoms and quantum many-body systems. A good spring round if the January ones do not work out.
-  windows: [{label: Spring 2027 round, opens: 2027-03-15, deadline: 2027-04-30, checked: 2026-12-26}]
+  length: 6 to 12 months
+  url: https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships-at-a-glance
+  who: Researchers from abroad with a Swiss host who agrees first. The next round, for 2028/29, is advertised from August 2027.
+  fit: Longer than a short project, but a way to work with the quantum memory group in Geneva.
   verified: true
-- id: cqt
-  kind: phd
-  name: PhD with the Centre for Quantum Technologies, Singapore
-  funder: CQT and the National University of Singapore
+- id: raman-charpak
+  kind: short
+  name: Raman-Charpak Fellowship
+  funder: CEFIPRA, India and France
+  region: europe
+  length: 2 to 6 months
+  url: https://www.cefipra.org/Docs/RCF-GLine-2025.pdf
+  who: Indian PhD students. The 2025 guidelines asked for the second or third year of the PhD and age 30 or under, and no new call had been announced.
+  fit: Probably too late if you began in 2023. Check your registration year before planning on it.
+  verified: true
+- id: unitary
+  kind: short
+  name: Unitary Foundation microgrants
+  funder: Unitary Foundation
+  region: global
+  length: Your own small project
+  url: https://unitary.foundation/
+  who: People building open tools for quantum technology.
+  fit: If one of your simulations can become an open package, this may fund the work.
+  verified: false
+- id: fulbright-nehru
+  kind: short
+  name: Fulbright-Nehru Doctoral Research Fellowship
+  funder: USIEF
+  region: north-america
+  length: Several months in the USA
+  url: https://www.usief.org.in/
+  who: Students registered for a PhD in India. Dates and year-of-study rules are on the USIEF site.
+  fit: A longer stay with a US group, for example on QRAM or on machine learning for spectra.
+  verified: false
+- id: msca-pf
+  kind: fellowship
+  name: Marie Skłodowska-Curie Postdoctoral Fellowships
+  funder: European Union
+  region: europe
+  length: Postdoc, written together with a host
+  url: https://marie-sklodowska-curie-actions.ec.europa.eu/actions/postdoctoral-fellowships
+  who: You need a finished PhD by the call deadline and a host who writes the proposal with you.
+  fit: Start talking to a host several months ahead, ideally after a first piece of work together.
+  verified: false
+- id: humboldt
+  kind: fellowship
+  name: Humboldt Research Fellowship
+  funder: Alexander von Humboldt Foundation, Germany
+  region: europe
+  length: Postdoc with a German host
+  url: https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship
+  who: Researchers with a doctorate. A German host agrees first. Check how recent the doctorate must be.
+  fit: Darmstadt, Kaiserslautern and Bonn all have groups close to your work.
+  verified: false
+- id: jsps
+  kind: fellowship
+  name: JSPS Postdoctoral Fellowships
+  funder: Japan Society for the Promotion of Science
   region: asia-pacific
-  length: Usually 4 years; applications open all year
-  url: https://nusgs.nus.edu.sg/scholarships/cqt-scholarship
-  who: All international students. Write to a CQT principal investigator first and ask whether they can supervise you.
-  fit: Atom-based quantum technologies and quantum optics, close to India, with no single yearly deadline.
-  verified: true
-- id: jest
-  kind: phd
-  name: PhD in India through JEST 2027
-  funder: Participating institutes (TIFR, RRI, IMSc, HRI, IIA and others)
+  length: Postdoc with a Japanese host
+  url: https://www.jsps.go.jp/english/e-fellow/
+  who: Researchers with a doctorate, with a host in Japan.
+  fit: A route back to the quantum-walk QRAM group in Tokyo.
+  verified: false
+- id: anrf-npdf
+  kind: fellowship
+  name: ANRF postdoctoral fellowships
+  funder: Anusandhan National Research Foundation, India
   region: india
-  length: Exam on 28 February 2027
-  url: https://www.jest.org.in/
-  who: A Master's in physics or equivalent. The application portal had not opened on 26 December 2026, so check the official site every week in January.
-  fit: The route to quantum optics at RRI and other institutes. Each institute also sets its own rules, and several accept NET or GATE.
-  verified: true
+  length: Postdoc in India
+  url: https://anrfonline.in/
+  who: Indian researchers with a PhD. Calls and rules are on the ANRF site.
+  fit: A way to stay in India, for example with a Rydberg or EIT group.
+  verified: false

@@ -4,10 +4,10 @@
    {
     "created": "2026-12-20T10:00:00",
     "metadata": {
-     "position": "PhD position in quantum memory with cold atoms",
+     "position": "Postdoc in quantum memory with cold atoms",
      "control_number": 1,
      "ranks": [
-      "PHD"
+      "POSTDOC"
      ],
      "regions": [
       "Europe"
@@ -18,16 +18,16 @@
        "value": "Vienna, Tech. U."
       }
      ],
-     "description": "<p>Electromagnetically induced transparency and stored light in a cold atomic ensemble. A Master's degree is required.</p>"
+     "description": "<p>Electromagnetically induced transparency and stored light in a cold atomic ensemble. A PhD is required.</p>"
     }
    },
    {
     "created": "2026-12-18T10:00:00",
     "metadata": {
-     "position": "PhD studentship: machine learning for stellar spectra",
+     "position": "Postdoctoral researcher: machine learning for stellar spectra",
      "control_number": 2,
      "ranks": [
-      "PHD"
+      "POSTDOC"
      ],
      "regions": [
       "Europe"
@@ -55,6 +55,25 @@
       }
      ],
      "description": "Collider physics."
+    }
+   },
+   {
+    "created": "2026-12-19T10:00:00",
+    "metadata": {
+     "position": "PhD position in quantum optics",
+     "control_number": 4,
+     "ranks": [
+      "PHD"
+     ],
+     "regions": [
+      "Europe"
+     ],
+     "institutions": [
+      {
+       "value": "Innsbruck U."
+      }
+     ],
+     "description": "Photons and atoms."
     }
    }
   ]

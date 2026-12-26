@@ -261,3 +261,12 @@ footer { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
 @media (max-width: 480px) {
   .controls { gap: .35rem; } .top .btn { padding-inline: .7rem; } .top .btn.icon { width: 2.3rem; padding-inline: 0; }
 }
+
+/* people to write to, and the letters */
+.person .read { font-size: .86rem; }
+.person .row { margin-top: .2rem; }
+.steps { color: var(--ink-2); padding-left: 1.2rem; max-width: 70ch; text-shadow: 0 0 5px var(--bg), 0 0 10px var(--bg); }
+.letters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: .8rem; margin: .8rem 0 2rem; }
+.tpl { display: grid; gap: .5rem; align-content: start; }
+.tpl pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92rem; margin: 0; }
+.tpl .btn { justify-self: start; }

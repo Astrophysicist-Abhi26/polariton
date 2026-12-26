@@ -1,4 +1,4 @@
-/* Polariton: Avirup's openings, events and research. Plain JavaScript, no framework, no build step.
+/* Polariton: Avirup's postdoc openings, short projects, people to write to, events and research. Plain JavaScript, no framework, no build step.
    Data: jobs.json, written every morning by scraper/scrape.py. Ranking: score.js (shared with the tests). The research window is research.js.
    Everything personal (tracker, hidden items, tuning) stays in this browser's localStorage. */
 (function () {
@@ -40,20 +40,19 @@
   // ── state ────────────────────────────────────────────────────────────────
   const ARR = ["kind", "sector", "work", "region", "field", "sub"], BOOL = ["now", "short", "novisa", "noexam", "fresh", "hidden"];
   const BLANK = { kind: [], sector: [], work: [], region: [], field: [], sub: [], country: "", deadline: "any", min: 0, now: false, short: false, novisa: false, noexam: false, fresh: false, hidden: false };
-  const S = { data: null, jobs: [], events: [], byId: new Map(), ctx: null, profiles: {}, pid: null, prof: null, f: copy(BLANK), q: "", sort: "match", tab: "phds", shown: 30,
+  const S = { data: null, jobs: [], events: [], byId: new Map(), ctx: null, profiles: {}, pid: null, prof: null, f: copy(BLANK), q: "", sort: "match", tab: "postdocs", shown: 30,
     tracker: store.get("tracker", {}), hidden: new Set(store.get("hidden", [])), prev: store.get("lastVisit", null), open: new Set(), term: 0, place: 0, preset: null,
     ef: { type: "all", where: "all", mine: false, abs: false }, eq: "", esort: "date" };
   const AI = (j) => (j.topics || []).some((t) => /^(astroml|astro|ml)\./.test(t));
   const TABS = {
-    phds: { head: "PhD positions", sub: "Live adverts in quantum physics and neighbouring fields. Graduate programmes with one yearly deadline are below the list.", test: (j) => j.kind === "phd" },
-    before: { head: "Internships, research posts and fellowships", sub: "For the months before a PhD starts. In India, posts called JRF usually ask for NET or GATE, and Project Associate posts often do not.", test: (j) => j.kind !== "phd" },
-    ai: { head: "AI and the stars", sub: "Openings and meetings in astrophysics and machine learning: the other half of your work.", test: AI },
+    postdocs: { head: "Postdoc positions", sub: "Live adverts near your work. Nearly all ask for a finished PhD by the start date: apply to those that start when you will be done, and use the rest to learn which groups are hiring.", test: (j) => j.kind === "postdoc" },
+    ai: { head: "AI and the stars", sub: "Openings and meetings in astrophysics and machine learning: your PhD side.", test: AI },
   };
   const LIST = new Set(Object.keys(TABS));
 
   function readURL() {
     const u = new URLSearchParams(location.search);
-    S.pid = u.get("p"); S.q = u.get("q") || ""; S.sort = u.get("sort") || "match"; S.tab = u.get("tab") || "phds";
+    S.pid = u.get("p"); S.q = u.get("q") || ""; S.sort = u.get("sort") || "match"; S.tab = u.get("tab") || "postdocs";
     for (const k of ARR) S.f[k] = (u.get(k) || "").split(",").filter(Boolean);
     for (const k of BOOL) S.f[k] = u.get(k) === "1";
     S.f.country = u.get("country") || ""; S.f.deadline = u.get("deadline") || "any"; S.f.min = +u.get("min") || 0;
@@ -61,7 +60,7 @@
   function writeURL() {
     const u = new URLSearchParams();
     if (S.data && S.pid !== S.data.profiles.default) u.set("p", S.pid);
-    if (S.tab !== "phds") u.set("tab", S.tab);
+    if (S.tab !== "postdocs") u.set("tab", S.tab);
     if (S.q) u.set("q", S.q);
     if (S.sort !== "match") u.set("sort", S.sort);
     for (const k of ARR) if (S.f[k].length) u.set(k, S.f[k].join(","));
@@ -132,14 +131,15 @@
   const nextWindow = (p) => (p.windows || []).filter((w) => daysUntil(w.deadline) >= 0).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
   const CORE = ["qmem.memory", "qmem.eit", "atoms.rydberg"];
   const PRESETS = [
-    { id: "core", label: "PhDs on quantum memory and Rydberg", tab: "phds", f: { sub: CORE } },
-    { id: "light", label: "PhDs in quantum optics", tab: "phds", f: { field: ["qopt"] } },
-    { id: "soon", label: "Closing in 2 weeks", tab: "phds", f: { deadline: "14" } },
-    { id: "eu", label: "PhDs in Europe", tab: "phds", f: { region: ["europe"] } },
-    { id: "in", label: "PhDs in India", tab: "phds", f: { region: ["india"] } },
+    { id: "core", label: "Postdocs on quantum memory and Rydberg", tab: "postdocs", f: { sub: CORE } },
+    { id: "light", label: "Postdocs in quantum optics", tab: "postdocs", f: { field: ["qopt"] } },
+    { id: "soon", label: "Closing in 2 weeks", tab: "postdocs", f: { deadline: "14" } },
+    { id: "eu", label: "Postdocs in Europe", tab: "postdocs", f: { region: ["europe"] } },
+    { id: "in", label: "Postdocs in India", tab: "postdocs", f: { region: ["india"] } },
     { id: "astro", label: "AI for astronomy", tab: "ai", f: {} },
-    { id: "new", label: "New since last visit", tab: "phds", f: { fresh: true } },
+    { id: "new", label: "New since last visit", tab: "postdocs", f: { fresh: true } },
   ];
+  const folk = () => S.data.people || [];
   function renderHeader() {
     const d = S.data, sel = $("#profile");
     sel.innerHTML = d.profiles.list.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("");
@@ -147,14 +147,16 @@
     sel.title = S.profiles[S.pid].blurb || "";
     const h = new Date().getHours();
     $("#hello").textContent = `${h < 5 ? "Still in the lab" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}, ${first()}${h < 5 ? "?" : "!"}`;
-    const pd = countIn("phds", {}), se = countIn("phds", { sub: CORE }), be = countIn("before", {}), pv = progs("phd").filter(nextWindow).length;
+    const pd = countIn("postdocs", {}), se = countIn("postdocs", { sub: CORE }), np = folk().length, ns = progs("short").length;
     const nr = window.Research ? Research.newCount() : 0, wr = window.Research ? Research.weekCount() : 0;
     const ev = S.events.filter((e) => e.kind !== "talk").length, abs = S.events.filter((e) => daysUntil(e.deadline) >= 0 && e.deadline).length, fresh = [...S.jobs, ...S.events].filter(isNew).length;
-    $("#today").textContent = `${plural(pd, "PhD advert")} ${pd === 1 ? "is" : "are"} open, ${se} of them on quantum memory or Rydberg atoms. ` +
-      `${be ? plural(be, "internship or research post") + (be === 1 ? " fits" : " fit") + " before a PhD. " : ""}${pv ? plural(pv, "graduate programme") + (pv === 1 ? " has" : " have") + " a date ahead, and " : ""}${plural(ev, "meeting")} ${ev === 1 ? "is" : "are"} coming up` +
+    $("#today").textContent = `${plural(pd, "postdoc advert")} ${pd === 1 ? "is" : "are"} open, ${se} of them on quantum memory or Rydberg atoms. ` +
+      `There ${np === 1 ? "is 1 person" : `are ${np} people`} to write to, ${plural(ns, "route")} to a short project or visit, and ${plural(ev, "meeting")} coming up` +
       `${abs ? `, ${abs} with a deadline still open` : ""}.` + (fresh ? ` ${fresh} ${fresh === 1 ? "is" : "are"} new since your last visit.` : "") +
       (nr ? ` In your fields, ${nr} new ${nr === 1 ? "paper or story" : "papers and stories"} to look at.` : wr ? ` In your fields, ${wr} ${wr === 1 ? "paper or story" : "papers and stories"} from the last week.` : "");
-    $("#discs").innerHTML = PRESETS.map((p) => [p, countIn(p.tab, p.f)]).filter(([, n]) => n).map(([p, n]) => `<button class="disc" data-preset="${p.id}" aria-pressed="${S.preset === p.id}">${esc(p.label)} <small>${n}</small></button>`).join("") +
+    const jump = (tab, label, n) => (n ? `<button class="disc" data-go="${tab}">${label} <small>${n}</small></button>` : "");
+    $("#discs").innerHTML = jump("people", "People to write to", np) + jump("short", "Short projects", ns) +
+      PRESETS.map((p) => [p, countIn(p.tab, p.f)]).filter(([, n]) => n).map(([p, n]) => `<button class="disc" data-preset="${p.id}" aria-pressed="${S.preset === p.id}">${esc(p.label)} <small>${n}</small></button>`).join("") +
       (wr ? `<button class="disc" data-go="research">Latest research <small>${nr ? nr + " new" : wr + " this week"}</small></button>` : "");
     const gen = d.generated ? new Date(d.generated) : null, ok = (d.health || []).filter((x) => x.status === "ok" || x.status === "low").length;
     $("#status").innerHTML = d.sample ? '<span class="banner">Sample data for testing.</span>' : d.snapshot
@@ -184,7 +186,7 @@
   }
   function renderNext() {
     const seen = new Set(), items = [
-      ...(S.data.programmes || []).map((p) => [p, nextWindow(p)]).filter(([, w]) => w).map(([p, w]) => ({ t: p.name, u: p.url, d: w.deadline, s: p.kind === "phd" ? 96 : 88, w: p.funder })),
+      ...(S.data.programmes || []).map((p) => [p, nextWindow(p)]).filter(([, w]) => w).map(([p, w]) => ({ t: p.name, u: p.url, d: w.deadline, s: p.kind === "short" ? 96 : 88, w: p.funder })),
       ...S.jobs.filter((j) => j.deadline && open(j) && !S.hidden.has(j.id)).map((j) => ({ t: j.title, u: j.url, d: j.deadline, s: j._s, w: `${L().kinds[j.kind]}${j.org ? ", " + j.org : ""}` })),
       ...S.events.filter((e) => e.deadline && open(e)).map((e) => ({ t: e.title, u: e.url, d: e.deadline, s: e._s + 3, w: `${e.deadline_label || "Deadline"}, event on ${fmt(e.start, { day: "numeric", month: "short" })}` })),
     ].filter((x) => daysUntil(x.d) <= 45 && !seen.has(x.u) && seen.add(x.u));
@@ -208,7 +210,7 @@
     const cc = Object.keys(cC).sort((a, b) => cC[b] - cC[a]);
     if (S.f.country && !cc.includes(S.f.country)) cc.unshift(S.f.country);
     $("#filters").innerHTML = `<div class="fhead"><b>Filters</b><button class="link" data-act="reset">Reset all</button></div>
-      <fieldset><legend>Quick picks</legend>${toggle("now", "Master’s or Bachelor’s accepted")}${toggle("short", "A year or shorter")}${toggle("novisa", "Hide posts that may exclude Indians")}${toggle("noexam", "Hide posts that ask for NET or GATE")}${toggle("fresh", "New since my last visit")}</fieldset>
+      <fieldset><legend>Quick picks</legend>${toggle("short", "A year or shorter")}${toggle("novisa", "Hide posts that may exclude Indians")}${toggle("fresh", "New since my last visit")}</fieldset>
       <fieldset><legend>Field</legend>${fields || '<p class="muted">None</p>'}</fieldset>
       <fieldset><legend>Region</legend>${options("region", L().regions, counts("region", (j) => [j.region]))}
         <select data-f="country" aria-label="Country"><option value="">All countries</option>${cc.map((c) => `<option value="${c}"${S.f.country === c ? " selected" : ""}>${flag(c)} ${esc(L().countries[c] || c)} (${cC[c] || 0})</option>`).join("")}</select></fieldset>
@@ -252,12 +254,11 @@
   }
   function renderList() {
     const T = TABS[S.tab], all = S.jobs.filter((j) => T.test(j) && open(j)).length, list = S.jobs.filter((j) => passes(j)).sort(SORTS[S.sort] || SORTS.match);
-    $("#listhead").textContent = T.head; $("#listsub").innerHTML = esc(T.sub) + (S.tab === "phds" ? ' <a href="https://www.findaphd.com/phds/?Keywords=quantum+memory" target="_blank" rel="noopener">FindAPhD</a> does not allow automatic reading, so open it yourself once a week.' : "");
+    $("#listhead").textContent = T.head; $("#listsub").textContent = T.sub;
     $("#count").textContent = `${list.length === all ? plural(all, "opening") : `${list.length} of ${plural(all, "opening")}`}${S.q ? ` matching “${S.q}”` : ""}`;
     $("#list").innerHTML = list.length ? list.slice(0, S.shown).map(card).join("") : `<p class="empty">${all ? "Nothing matches. Remove a filter or shorten the search." : "Nothing live here today. Polariton looks again tomorrow morning."}</p>`;
     $("#more").hidden = list.length <= S.shown; $("#more").textContent = `Show more (${list.length - S.shown})`;
-    const ex = (S.tab === "phds" ? [["Graduate programmes", "One application, several labs. These rarely appear on job boards.", progs("phd")], ["Labs worth writing to", "Close to your own work. A short e-mail with your CV and one figure is enough.", progs("labs")]]
-      : S.tab === "before" ? [["Training stays and internships", "Programmes with their own application form.", progs("internship")]] : []).filter((x) => x[2].length);
+    const ex = (S.tab === "postdocs" ? [["Postdoc fellowships to plan for", "You apply together with a host. Talk to the host well before the call closes.", progs("fellowship")]] : []).filter((x) => x[2].length);
     $("#extra").innerHTML = ex.map((x) => `<h2>${x[0]}</h2><p class="muted">${x[1]}</p><div class="fgrid">${x[2].slice().sort(byWindow).map(prog).join("")}</div>`).join("") +
       (S.tab === "ai" ? "<h2>Meetings in astronomy and AI</h2>" + (S.events.filter((e) => AI(e) && e.kind !== "talk" && (e.end || e.start) >= isoOf(midnight())).sort((a, b) => a.start.localeCompare(b.start)).map(eventCard).join("") || '<p class="empty">None listed today.</p>') : "");
   }
@@ -314,10 +315,28 @@
       <p class="badges">${p.length ? `<span class="b">${esc(p.length)}</span>` : ""}${p.final ? '<span class="b go">Final-year students can apply</span>' : ""}</p>${win}<p>${esc(p.who)}</p><p><b>For ${esc(first())}:</b> ${esc(p.fit)}</p>
       <button class="btn ghost${t ? " on" : ""}" data-act="track-p">${t ? "★ Tracked" : "☆ Track"}</button></article>`;
   }
-  function renderProgrammes() {
-    const sec = (k, h, s) => (progs(k).length ? `<h2>${h}</h2><p class="muted">${s}</p><div class="fgrid">${progs(k).slice().sort(byWindow).map(prog).join("")}</div>` : "");
-    $("#programmes").innerHTML = sec("phd", "Graduate programmes", "Open ones come first. The others have closed for this year or have not announced a date.") + sec("labs", "Labs worth writing to", "Close to your own work.") +
-      sec("internship", "Training stays and internships", "For the time before a PhD starts.") + sec("fellowship", "Money", "Grants for schools, travel and study.") + sec("exam", "Entrance examinations", "Needed for several routes in India.");
+  function renderShort() {
+    const ads = S.jobs.filter((j) => (j.kind === "internship" || j.kind === "fellowship") && open(j) && !S.hidden.has(j.id)).sort(SORTS.match);
+    $("#short").innerHTML = `<h2>Short projects and visits</h2><p class="muted">A few months on a real problem with another group, during your PhD. Those with a date come first. Agree it with your supervisor before you apply.</p>
+      <div class="fgrid">${progs("short").slice().sort(byWindow).map(prog).join("")}</div>
+      <h2>Live adverts: visits, internships and fellowships</h2>${ads.length ? ads.slice(0, 40).map(card).join("") : '<p class="empty">None live today. The boards are read again tomorrow morning.</p>'}`;
+  }
+  const GROUPS = [["theory", "Rydberg photons and gates: theory"], ["labs", "Rydberg quantum optics: experiments"], ["memory", "Quantum memory and EIT"], ["qram", "Quantum random access memory"], ["stars", "Machine learning for stars"]];
+  function person(p) {
+    const t = S.tracker["w-" + p.id], where = [p.city, L().countries[p.country] || p.country].filter(Boolean).join(", ");
+    return `<article class="fcard person" data-wid="${esc(p.id)}"><h3><a href="${href(p.page)}" target="_blank" rel="noopener">${esc(p.name)}</a></h3>
+      <p class="muted">${esc(p.role)}, ${esc(p.institute)}. ${flag(p.country)} ${esc(where)}</p>${p.start ? '<p class="badges"><span class="b go">Write to first</span></p>' : ""}
+      <p>${esc(p.why)}</p><p><b>You could:</b> ${esc(p.idea)}</p>
+      ${p.paper ? `<p class="read">Read first: <a href="${href(p.paper.url)}" target="_blank" rel="noopener">${esc(p.paper.title)}</a> (${esc(p.paper.year)})</p>` : ""}
+      <div class="row"><a class="btn ghost" href="${href(p.page)}" target="_blank" rel="noopener">Their page</a><button class="btn ghost${t ? " on" : ""}" data-act="track-w">${t ? "★ Tracked" : "☆ Track"}</button></div></article>`;
+  }
+  function renderPeople() {
+    const first5 = folk().filter((p) => p.start);
+    const groups = GROUPS.map(([k, h]) => [h, folk().filter((p) => p.group === k)]).filter(([, l]) => l.length);
+    const letters = (S.data.templates || []).map((t) => `<article class="panel tpl"><h3>${esc(t.name)}</h3><p class="muted">Subject: ${esc(t.subject)}</p><pre>${esc(t.body)}</pre><button class="btn ghost" data-act="copy" data-tpl="${esc(t.id)}">Copy letter</button></article>`).join("");
+    $("#people").innerHTML = `<h2>People to write to</h2><p class="muted">Groups whose recent or best-known work sits next to yours, anywhere in the world. Posts change, so confirm on their page before you write. ${first5.length ? `Start with ${first5.map((p) => esc(p.name)).join(", ")}.` : ""}</p>
+      <ol class="steps"><li>Tell your supervisor before you propose anything to another group.</li><li>Read one recent paper of theirs and ask one specific question.</li><li>Keep it under 200 words, with one request and, if you can, one figure.</li><li>Take the e-mail address from their own page. Attach an up-to-date CV.</li><li>No reply in ten days? One short follow-up, then move on.</li></ol>` +
+      groups.map(([h, l]) => `<h3 class="month">${esc(h)}</h3><div class="fgrid">${l.map(person).join("")}</div>`).join("") + (letters ? `<h2>Letters to adapt</h2><p class="muted">Replace everything in square brackets. A letter that could go to anyone usually gets no answer.</p><div class="letters">${letters}</div>` : "");
   }
 
   // ── tracker ─────────────────────────────────────────────────────────────
@@ -338,7 +357,7 @@
   function renderTracker() {
     const items = Object.values(S.tracker);
     $("#board").innerHTML = items.length ? STATUS.map(([k, l]) => { const c = items.filter((t) => (t.status || "saved") === k).sort(byDeadline); return `<section class="col"><h3>${l} <small>${c.length}</small></h3>${c.map(tcard).join("")}</section>`; }).join("")
-      : '<p class="empty">Nothing tracked yet. Press ☆ Track on any opening, event or programme.</p>';
+      : '<p class="empty">Nothing tracked yet. Press ☆ Track on any opening, event, programme or person.</p>';
   }
   function ics() {
     const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Polariton//Tracker//EN", "CALSCALE:GREGORIAN"], stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
@@ -355,10 +374,10 @@
 
   // ── search elsewhere, sources ───────────────────────────────────────────
   function renderSearch() {
-    const s = (S.prof && S.prof.search) || {}, terms = (s.terms || []).length ? s.terms : ["PhD quantum memory"], places = (s.places || []).length ? s.places : ["Europe"];
-    const q = terms[S.term] || terms[0], p = places[S.place] || places[0], e = encodeURIComponent, bare = q.replace(/^PhD /, "");
-    const links = [["Quantiki positions", "https://www.quantiki.org/positions", "The quantum community's own job board"], ["FindAPhD", `https://www.findaphd.com/phds/?Keywords=${e(bare)}`, "The biggest list of PhD projects"],
-      ["EURAXESS", `https://euraxess.ec.europa.eu/jobs/search?keywords=${e(q)}`, "European research jobs, including doctoral networks"], ["Academic Positions", "https://academicpositions.com/jobs/position/phd/field/quantum-physics", "PhD posts in Europe"],
+    const s = (S.prof && S.prof.search) || {}, terms = (s.terms || []).length ? s.terms : ["postdoc quantum memory"], places = (s.places || []).length ? s.places : ["Europe"];
+    const q = terms[S.term] || terms[0], p = places[S.place] || places[0], e = encodeURIComponent, bare = q.replace(/^postdoc /, "");
+    const links = [["Quantiki postdocs", "https://www.quantiki.org/job-type/postdoc", "The quantum community's own job board"], ["INSPIRE jobs", "https://inspirehep.net/jobs", "Physics and astronomy postdocs"],
+      ["EURAXESS", `https://euraxess.ec.europa.eu/jobs/search?keywords=${e(q)}`, "European research jobs, including fellowships with a host"], ["Academic Positions", "https://academicpositions.com/jobs/position/post-doc/field/quantum-physics", "Postdoc posts in Europe"],
       ["LinkedIn jobs", `https://www.linkedin.com/jobs/search/?keywords=${e(q)}&location=${e(p)}&f_TPR=r2592000`, "Adverts from the last month"], ["LinkedIn posts", `https://www.linkedin.com/search/results/content/?keywords=${e(q)}&sortBy=%22date_posted%22`, "Group leaders announcing openings"],
       ["Google jobs", `https://www.google.com/search?q=${e(q + " " + p)}&ibp=htl;jobs`, "Many job boards at once"], ["arXiv: new today", "https://arxiv.org/list/quant-ph/new", "Every new quantum physics preprint"],
       ["SciRate", "https://scirate.com/arxiv/quant-ph", "What quantum researchers are reading this week"], ["Google Scholar", `https://scholar.google.com/scholar?q=${e(bare)}&scisbd=1`, "Newest papers, and so who is hiring"]];
@@ -375,7 +394,7 @@
   }
 
   // ── tune ────────────────────────────────────────────────────────────────
-  const TUNE = [["kinds.phd", "PhD positions"], ["kinds.project", "Research posts"], ["kinds.internship", "Internships"], ["kinds.school", "Schools"], ["kinds.conference", "Conferences"], ["now", "Master’s or Bachelor’s accepted"], ["short", "A year or shorter"],
+  const TUNE = [["kinds.postdoc", "Postdoc positions"], ["kinds.internship", "Visits and internships"], ["kinds.fellowship", "Fellowships"], ["kinds.school", "Schools"], ["kinds.conference", "Conferences"], ["short", "A year or shorter"],
     ["regions.india", "India"], ["regions.europe", "Europe"], ["regions.north-america", "North America"], ["regions.asia-pacific", "Asia–Pacific"], ["works.wet", "Experiments"], ["works.hybrid", "Experiments and theory"], ["works.dry", "Theory and computation"]];
   function renderTune() {
     const t = store.get("tune." + S.pid, { set: {}, scale: {} }), p = S.profiles[S.pid], base = (k) => { const [a, b] = k.split("."); return b ? (p[a] || {})[b] || 0 : p[a] || 0; };
@@ -387,13 +406,20 @@
   // ── tabs and events ─────────────────────────────────────────────────────
   const listView = () => { renderFilters(); renderList(); };
   const renderResearch = () => { if (window.Research) Research.render(); };
-  const RENDER = { phds: listView, before: listView, ai: listView, research: renderResearch, events: renderEvents, programmes: renderProgrammes, tracker: renderTracker, search: renderSearch, sources: renderSources };
+  const RENDER = { postdocs: listView, ai: listView, short: renderShort, people: renderPeople, research: renderResearch, events: renderEvents, tracker: renderTracker, search: renderSearch, sources: renderSources };
   function show(tab) {
-    if (!RENDER[tab]) tab = "phds";
+    if (!RENDER[tab]) tab = "postdocs";
     S.tab = tab; S.shown = 30;
     $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     $$(".view").forEach((v) => { v.hidden = v.id !== "view-" + (LIST.has(tab) ? "positions" : tab); });
     RENDER[tab](); writeURL();
+  }
+  function copyLetter(b) {
+    const t = (S.data.templates || []).find((x) => x.id === b.dataset.tpl), pre = b.parentElement.querySelector("pre");
+    const select = () => { const r = document.createRange(), sel = window.getSelection(); r.selectNodeContents(pre); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Selected: now copy it"; };
+    if (!t) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(`Subject: ${t.subject}\n\n${t.body}`).then(() => { b.textContent = "Copied"; }, select);
+    else select();
   }
   function onCard(e) {
     const chip = e.target.closest("[data-sub]");
@@ -407,16 +433,22 @@
       const box = b.closest("[data-pid]"), p = S.data.programmes.find((x) => x.id === box.dataset.pid), w = nextWindow(p);
       track("p-" + p.id, { title: p.name, org: p.funder, url: p.url, deadline: w ? w.deadline : "" }); box.outerHTML = prog(p); return;
     }
+    if (b.dataset.act === "track-w") {
+      const box = b.closest("[data-wid]"), p = folk().find((x) => x.id === box.dataset.wid);
+      track("w-" + p.id, { title: "Write to " + p.name, org: p.institute, url: p.page, location: [p.city, L().countries[p.country] || p.country].join(", ") }); box.outerHTML = person(p); return;
+    }
+    if (b.dataset.act === "copy") { copyLetter(b); return; }
     const box = b.closest("[data-id]"), j = box && S.byId.get(box.dataset.id);
     if (!j) return;
     if (b.dataset.act === "track") track(j.id, { title: j.title, org: j.org || "", url: j.url, deadline: open(j) ? j.deadline || "" : "", location: j.location || L().countries[j.country] || "", ...(j.start ? { start: j.start, end: j.end } : {}) });
-    if (b.dataset.act === "hide") { if (S.hidden.has(j.id)) S.hidden.delete(j.id); else S.hidden.add(j.id); store.set("hidden", [...S.hidden]); renderFilters(); renderList(); return; }
+    if (b.dataset.act === "hide") { if (S.hidden.has(j.id)) S.hidden.delete(j.id); else S.hidden.add(j.id); store.set("hidden", [...S.hidden]); if (S.tab === "short") renderShort(); else { renderFilters(); renderList(); } return; }
     box.outerHTML = j.start ? eventCard(j) : card(j);
   }
   function bind() {
     $(".tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { S.preset = null; show(b.dataset.tab); } });
     $("#discs").addEventListener("click", (e) => {
-      if (e.target.closest("[data-go=research]")) { S.preset = null; show("research"); if ($(".tabs").scrollIntoView) $(".tabs").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      const go = e.target.closest("[data-go]");
+      if (go) { S.preset = null; show(go.dataset.go); if ($(".tabs").scrollIntoView) $(".tabs").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       const b = e.target.closest("[data-preset]"), p = b && PRESETS.find((x) => x.id === b.dataset.preset);
       if (!p) return;
       const off = S.preset === p.id;
@@ -459,7 +491,7 @@
     $("#esort").addEventListener("change", (e) => { S.esort = e.target.value; renderEvents(); });
     $("#echips").addEventListener("click", (e) => { const b = e.target.closest("[data-ek]"); if (!b) return; const k = b.dataset.ek; S.ef[k] = b.dataset.ev || !S.ef[k]; renderEvents(); });
     $("#more").addEventListener("click", () => { S.shown += 30; renderList(); });
-    for (const id of ["#list", "#events", "#programmes", "#extra"]) $(id).addEventListener("click", onCard);
+    for (const id of ["#list", "#events", "#extra", "#short", "#people"]) $(id).addEventListener("click", onCard);
     const B = $("#board"), of = (el) => { const a = el.closest("[data-tid]"); return a && S.tracker[a.dataset.tid]; };
     B.addEventListener("change", (e) => { const el = e.target, t = of(el); if (!t) return; if (el.dataset.t) t[el.dataset.t] = el.value; if (el.dataset.doc) { t.docs = t.docs || {}; t.docs[el.dataset.doc] = el.checked; } save(); if (el.dataset.t === "status" || el.dataset.t === "deadline") renderTracker(); });
     B.addEventListener("click", (e) => { const t = e.target.closest("[data-act=untrack]") && of(e.target); if (t) { delete S.tracker[t.id]; save(); renderTracker(); } });

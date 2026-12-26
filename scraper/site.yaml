@@ -2,8 +2,11 @@
 title: Polariton
 person: Avirup
 first_name: Avirup
-tagline: Openings, events and the latest research in quantum memory, Rydberg atoms and AI for stars.
+tagline: Postdoc openings, short projects, people to write to and the latest research in quantum memory, Rydberg atoms and AI for stars.
 cv: cv/avirup.txt
 portrait: avirup.svg
-# Positions that need a PhD he does not have yet are left out of the site.
-drop_kinds: [postdoc, faculty]
+# He is doing a PhD now: PhD adverts, JRF and project posts and staff jobs are left out. Postdocs, fellowships,
+# visits and internships stay.
+drop_kinds: [phd, project, scientist, other, faculty]
+# An internship is kept only when the advert speaks to PhD or graduate students.
+internships_for: phd

@@ -69,6 +69,7 @@ def main(argv=None):
     if a.links:
         bad = 0
         items = [(p["name"], p["url"]) for p in S.load_yaml("programmes.yaml")["programmes"]]
+        items += [(p["name"], p["page"]) for p in S.load_yaml("people.yaml")["people"]]
         items += [(e["title"], e["url"]) for e in S.load_yaml("events.yaml")["curated"]] + [(e["title"], e["url"]) for e in S.load_yaml("watchlist.yaml").get("positions") or []]
         for name, url in items:
             try:

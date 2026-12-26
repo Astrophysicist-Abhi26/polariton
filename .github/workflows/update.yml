@@ -102,6 +102,13 @@ jobs:
         with:
           path: docs
 
+      # Report only: which of the hand-written links (programmes, people, meetings) still answer.
+      - name: Check hand-written links
+        if: github.event_name != 'schedule'
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python scraper/doctor.py --links
+
       # New good matches and newly broken sources -> a comment on the "digest" issue ->
       # e-mail to whoever watches it. Never allowed to stop the deploy.
       - name: Daily digest

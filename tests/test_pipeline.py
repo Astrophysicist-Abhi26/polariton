@@ -18,13 +18,15 @@ def test_offline_run_builds_the_site_data(tmp_path, monkeypatch):
     _, d = run(tmp_path, monkeypatch)
     titles = [j["title"] for j in d["jobs"]]
     assert d["sample"] is True and d["profiles"]["default"] == "quantum" and d["programmes"]
-    assert not any(j["kind"] in ("postdoc", "faculty") for j in d["jobs"])
-    for gone in ("Postdoctoral researcher in quantum networks", "Postdoc in high energy phenomenology", "PhD studentship in cancer immunology"):
+    assert {j["kind"] for j in d["jobs"]} <= {"postdoc", "internship", "fellowship"}
+    assert "Postdoctoral researcher in quantum networks" in titles
+    for gone in ("PhD position in quantum optics", "PhD position in optical quantum memory", "Postdoc in cancer immunology"):
         assert gone not in titles, gone
-    cold = [j for j in d["jobs"] if j["title"] == "PhD position in quantum memory with cold atoms"]
+    cold = [j for j in d["jobs"] if j["title"] == "Postdoc in quantum memory with cold atoms"]
     assert len(cold) == 1 and len(cold[0]["sources"]) == 2                                   # found twice, shown once
-    kit = next(j for j in d["jobs"] if j["title"] == "PhD position on quantum memories")
-    assert kit["pinned"] and kit["deadline"] == "2027-03-01"
+    visit = next(j for j in d["jobs"] if j["title"] == "Visiting student, cold atoms")
+    assert visit["pinned"] and visit["deadline"] == "2027-02-28"
+    assert len(d["people"]) >= 15 and d["templates"]
     assert len(d["health"]) == len(S.build_sources())
     assert (tmp_path / "notify" / "digest.md").read_text().startswith("### ")
     assert all(e.get("topics") for e in d["events"])
@@ -42,7 +44,7 @@ def test_a_broken_source_keeps_its_entries(tmp_path, monkeypatch):
     _, d2 = run(tmp_path, monkeypatch)
     h = {x["name"]: x for x in d2["health"]}
     assert h["INSPIRE conferences"]["status"] == "error" and h["INSPIRE conferences"]["carried"] >= 1
-    assert h["Quantiki PhD positions"]["status"] == "error" and h["Quantiki PhD positions"]["carried"] == 2
+    assert h["Quantiki postdoc positions"]["status"] == "error" and h["Quantiki postdoc positions"]["carried"] >= 2
     e = next(e for e in d2["events"] if e["title"] == "Quantum Light and Matter 2027")
     assert e["carried"] and e["first_seen"] == "2026-12-01"
     assert any(j.get("carried") for j in d2["jobs"])

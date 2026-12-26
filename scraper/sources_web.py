@@ -466,7 +466,7 @@ def fetch_asi(src):
 # INSPIRE-HEP jobs (JSON API; at most 15 requests per 5 s)
 # ---------------------------------------------------------------------------
 _RANKS = {"POSTDOC": "postdoc", "PHD": "phd", "MASTER": "phd", "UNDERGRADUATE": "phd", "JUNIOR": "faculty", "SENIOR": "faculty",
-          "STAFF": "scientist", "VISITOR": "visit"}
+          "STAFF": "scientist", "VISITOR": "internship"}
 _IREGION = {"Europe": "europe", "North America": "north-america", "Asia": "asia-pacific", "Australasia": "asia-pacific",
             "South America": "latin-america", "Middle East": "middle-east", "Africa": "africa"}
 

@@ -452,6 +452,8 @@ def payload(jobs, events, health, default_id, profiles, classifiers, sample=Fals
         "profiles": {"default": default_id, "soft_cap": P.SOFT_CAP, "pin_floor": P.PIN_FLOOR,
                      "list": list(profiles.values())},
         "programmes": load_yaml("programmes.yaml").get("programmes", []),
+        "people": load_yaml("people.yaml").get("people", []),
+        "templates": load_yaml("people.yaml").get("templates", []),
         "classifiers": classifiers,
         "health": health,
         "jobs": [public(j) for j in jobs],

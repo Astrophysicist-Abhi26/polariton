@@ -23,7 +23,7 @@ WATCHLIST = os.path.join(ROOT, "watchlist.yaml")
 FORM_FIELDS = {"title": "title", "link": "url", "organisation": "org",
                "organization": "org", "location": "location", "deadline": "deadline",
                "type": "kind", "start date (events)": "start", "end date (events)": "end", "notes": "notes"}
-KIND_WORDS = {"phd": "phd", "doctoral": "phd", "fellowship": "fellowship", "scholarship": "fellowship", "intern": "internship", "visit": "internship", "trainee": "internship", "project": "project",
+KIND_WORDS = {"postdoc": "postdoc", "phd": "phd", "doctoral": "phd", "fellowship": "fellowship", "scholarship": "fellowship", "intern": "internship", "visit": "internship", "trainee": "internship", "project": "project",
               "assistant": "project", "jrf": "project", "scientist": "scientist", "event": "event", "conference": "event", "workshop": "event", "school": "event", "seminar": "event"}
 
 

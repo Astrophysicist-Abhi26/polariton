@@ -22,12 +22,13 @@ const type = async (el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
 const tab = (t) => click($(`.tabs [data-tab="${t}"]`)), cards = () => $$("#list .job"), job = (el) => data.jobs.find((j) => j.id === el.dataset.id), papers = () => $$("#rlist .paper");
 (async () => {
   await tick(80);
-  ok(/Avirup/.test($("#hello").textContent) && /PhD adverts? (is|are) open/.test($("#today").textContent), "hero greets him and sums up the day");
+  ok(/Avirup/.test($("#hello").textContent) && /postdoc adverts? (is|are) open/.test($("#today").textContent), "hero greets him and sums up the day");
   ok(!$("#portrait").hidden && $("#portrait img").getAttribute("src") === "avirup.svg", "his avatar is shown");
   const q0 = $("#quip").textContent; await click($("#portrait")); ok(q0 && $("#quip").textContent !== q0, "tapping the avatar changes the line");
   const n0 = cards().length;
-  ok(n0 >= 5 && cards().every((c) => job(c).kind === "phd"), `PhD tab (${n0} cards)`);
-  ok(/memory/i.test(cards()[0].textContent) && /Why \d+/.test(cards()[0].textContent), "a quantum-memory PhD leads, with its reasons");
+  ok(n0 >= 5 && cards().every((c) => job(c).kind === "postdoc"), `Postdoc tab (${n0} cards)`);
+  ok(/memory/i.test(cards()[0].textContent) && /Why \d+/.test(cards()[0].textContent), "a quantum-memory postdoc leads, with its reasons");
+  ok($$("#extra .fcard").length === data.programmes.filter((x) => x.kind === "fellowship").length, "postdoc fellowships sit under the adverts");
   await click($('#discs [data-preset="core"]'));
   ok(cards().length > 0 && cards().length < n0 && cards().every((c) => job(c).topics.some((t) => /qmem\.memory|qmem\.eit|atoms\.rydberg/.test(t))), "quick pick filters to memory and Rydberg");
   await click($('#filters [data-act="reset"]'));
@@ -48,11 +49,18 @@ const tab = (t) => click($(`.tabs [data-tab="${t}"]`)), cards = () => $$("#list 
 
   await change($("#profile"), "astro-ml"); await tab("ai"); ok(cards().length >= 1 && cards().every((c) => job(c).topics.some((t) => /^(astroml|astro|ml)\./.test(t))), "AI and stars tab"); await change($("#profile"), "quantum");
   await tab("events"); ok($$("#events .event").length >= 8, `events timeline (${$$("#events .event").length})`);
-  await tab("programmes"); ok($$("#programmes .fcard").length === data.programmes.length, "all programmes shown");
+  await tab("short"); const shorts = data.programmes.filter((x) => x.kind === "short").length;
+  ok(!$("#view-short").hidden && $$("#short .fcard").length === shorts && $$("#short .job").length >= 1, `short projects (${shorts} routes, ${$$("#short .job").length} live adverts)`);
+  await tab("people");
+  ok(!$("#view-people").hidden && $$("#people .person").length === data.people.length && $$("#people .tpl").length === data.templates.length, `people to write to (${$$("#people .person").length})`);
+  ok($$("#people .person a").every((a) => /^https?:\/\//.test(a.href)), "every link on the people page is a web address");
+  await click($('#people [data-wid="petrosyan"] [data-act="track-w"]')); ok($("#tcount").textContent === "2" && /Tracked/.test($('#people [data-wid="petrosyan"]').textContent), "a person can be tracked");
+  await click($('#people [data-wid="petrosyan"] [data-act="track-w"]')); ok($("#tcount").textContent === "1", "and untracked");
+  await click($('#people [data-act="copy"]')); ok(/Selected|Copied/.test($('#people [data-act="copy"]').textContent), "a letter can be copied");
   await tab("tracker"); ok($$("#board .tcard").length === 1, "tracker shows what was tracked");
   await tab("search"); ok($$("#search .lcard").length >= 8, "search elsewhere");
   await tab("sources"); ok($$("#sources tbody tr").length >= data.health.length, "sources table");
-  await tab("phds"); const sc = () => w.Polariton.state.jobs.filter((j) => j.region === "europe")[0]._s, before = sc();
+  await tab("postdocs"); const sc = () => w.Polariton.state.jobs.filter((j) => j.region === "europe")[0]._s, before = sc();
   await click($("#tune-btn")); await type($('[data-tune="regions.europe"]'), "-60"); ok(sc() < before, `tuning lowers Europe (${before} to ${sc()})`); await click($("#tune-reset")); await tick(120); ok(sc() === before, "reset puts it back");
   ok(w.Scene.mix(0, 0.5).light === 0 && w.Scene.mix(1, 0.1).light > w.Scene.mix(1, 0.9).light && w.Scene.mix(1, 0.5).light > w.Scene.mix(0.2, 0.5).light, "the polariton is more light with a stronger control field and thinner cloud");
   console.log(errors.length ? "\n" + errors.join("\n") : "\nAll checks passed, no script errors."); process.exit(errors.length ? 1 : 0);
