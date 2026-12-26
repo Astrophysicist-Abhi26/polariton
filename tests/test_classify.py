@@ -73,7 +73,7 @@ def test_event_kinds_and_topics():
 
 
 def test_listings_seen_on_the_live_site_that_are_not_for_him():
-    for t in ["Physics Expert (PhD / Postdoc), remote AI training contract", "Master's in Mathematical Physics", "Physics, Astronomy, and Optics Research Experience for Undergraduates (REU) Program",
+    for t in ["Physics Expert (PhD / Postdoc), remote AI training contract", "Physics Expert (Quantum Optics), remote AI research contract", "Master's in Mathematical Physics", "Physics, Astronomy, and Optics Research Experience for Undergraduates (REU) Program",
               "College-level summer teaching opportunity", "Mechanical Technician — Hardware Engineering", "Internship – Technical Product Management", "Staff Scientific Computing Engineer - Quantum"]:
         assert not c(t, "Quantum computing and qubits.")["relevant"], t
     for t in ["Postdoc position on quantum memories", "Visiting PhD student: Rydberg atoms", "Postdoctoral fellowship: quantum information"]:
