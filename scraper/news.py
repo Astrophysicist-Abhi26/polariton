@@ -39,14 +39,18 @@ ARXIV_GAP = float(os.environ.get("PL_ARXIV_GAP", "4"))     # arXiv asks for at l
 SUMMARY = {"paper": 620, "journal": 300, "news": 260}      # characters kept from each item
 
 THREADS = {
+    "astroml": "AI for astronomy",
+    "spectra": "Stellar spectra & parameters",
+    "trust": "Uncertainty & Bayesian networks",
+    "stars": "Stars & astrophysics",
     "memory": "Quantum memory & QRAM",
     "eit": "EIT, slow light & polaritons",
     "rydberg": "Rydberg & neutral atoms",
     "optics": "Quantum optics & photonics",
     "computing": "Quantum computing & information",
-    "astroml": "AI for astronomy",
-    "stars": "Stars & astrophysics",
 }
+SIDES = {"stars": ["astroml", "spectra", "trust", "stars"], "quantum": ["memory", "eit", "rydberg", "optics", "computing"]}      # the two halves of his work
+_SPECTRA = re.compile(r"\bstellar (parameters?|labels?|spectr\w+|abundances?|atmospheres?)\b|\beffective temperatures?\b|\bsurface gravit\w+|\bspectroscopic surveys?\b", re.I)
 _QUANTUM = ("qmem", "atoms", "qopt", "qinfo")
 
 
@@ -70,6 +74,10 @@ def threads(title, text, always=None):
         out.append("astroml")
     elif astro and not fields & set(_QUANTUM):
         out.append("stars")
+    if astro and _SPECTRA.search(f"{title} {text}"):
+        out.append("spectra")
+    if "ml.sci" in tags and not fields & set(_QUANTUM):
+        out.append("trust")
     if always and always not in out:
         out.insert(0, always)
     return out
@@ -215,6 +223,20 @@ def shape(raw, src, match, today):
             **({"arxiv": raw["arxiv"]} if raw.get("arxiv") else {})}
 
 
+def side(item):
+    """Which half of his work an item is for. One that touches both counts for the stars, where fewer papers appear."""
+    return "stars" if set(item["threads"]) & set(SIDES["stars"]) else "quantum"
+
+
+def share(items, limit):
+    """At most `limit` items, half for each side. Room that one side does not need goes to the other. `items` come newest first."""
+    halves = {k: [i for i in items if side(i) == k] for k in SIDES}
+    small = min(halves, key=lambda k: len(halves[k]))
+    n = min(len(halves[small]), limit // 2)
+    keep = {id(i) for k, h in halves.items() for i in h[:n if k == small else limit - n]}
+    return [i for i in items if id(i) in keep]
+
+
 def merge(new, old, keep_days, limit, today):
     """Yesterday's items plus today's, de-duplicated, aged out and capped per kind."""
     t = dt.date.fromisoformat(today)
@@ -232,14 +254,10 @@ def merge(new, old, keep_days, limit, today):
         if was and not i.get("date"):
             i["date"] = was["date"]
         seen[k] = i
-    out, count = [], {}
-    for i in sorted(seen.values(), key=lambda x: (x["date"], x.get("first_seen", ""), x["id"]), reverse=True):
-        kind = i["kind"]
-        if (t - dt.date.fromisoformat(i["date"])).days > keep_days.get(kind, 30) or count.get(kind, 0) >= limit.get(kind, 200):
-            continue
-        count[kind] = count.get(kind, 0) + 1
-        out.append(i)
-    return out
+    alive = [i for i in sorted(seen.values(), key=lambda x: (x["date"], x.get("first_seen", ""), x["id"]), reverse=True)
+             if (t - dt.date.fromisoformat(i["date"])).days <= keep_days.get(i["kind"], 30)]
+    kept = {id(i) for kind in {i["kind"] for i in alive} for i in share([i for i in alive if i["kind"] == kind], limit.get(kind, 200))}
+    return [i for i in alive if id(i) in kept]
 
 
 def rank(items):
@@ -307,7 +325,7 @@ def main(argv=None):
     previous = {} if args.offline else load_previous(args.out)
     print(f"Latest research — {len(cfg['sources'])} feeds, today {today}")
     items, health = collect(cfg, previous, today, args.only)
-    data = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "today": today, "threads": THREADS,
+    data = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "today": today, "threads": THREADS, "sides": SIDES,
             "items": items, "health": health, **({"sample": True} if args.offline else {})}
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))

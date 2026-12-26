@@ -85,3 +85,13 @@ def test_crossref_list():
     got = N.parse_crossref(data)
     assert got == [{"title": "Quantum speedup in transfer of quantum states", "url": "https://example.org/x1", "text": "Qubits move.", "authors": "A. One, Two", "date": "2026-12-22"}]
 
+
+def test_both_halves_share_the_room():
+    q = [{"id": f"q{i}", "threads": ["memory"]} for i in range(30)]
+    a = [{"id": f"a{i}", "threads": ["spectra", "computing"]} for i in range(30)]
+    out = N.share([x for p in zip(q, a) for x in p], 20)
+    assert len(out) == 20 and sum(N.side(x) == "stars" for x in out) == 10
+    out = N.share(q + a[:4], 20)
+    assert len(out) == 20 and sum(N.side(x) == "stars" for x in out) == 4                 # unused room is not wasted
+    assert set(N.SIDES["stars"]) | set(N.SIDES["quantum"]) == set(N.THREADS)
+    assert "spectra" in N.threads("Stellar parameters of cool stars", "effective temperature from spectra") and "trust" in N.threads("Bayesian neural networks with calibrated errors", "")

@@ -4,9 +4,45 @@
 #   top 100 · very_high 85 · high 70 · medium 45 · low 20 · none 0 · avoid -40
 # short: bonus when it lasts a year or less.
 
-default: quantum
+default: balanced
 
 profiles:
+  balanced:
+    label: "All my work, equally"
+    blurb: >-
+      Stars with AI, and quantum memory, Rydberg atoms and light, count the same. The two halves take turns in the lists.
+    interests: &all
+      astroml: top
+      astro.stellar: top
+      astro.exoplanets: 72
+      astro.plasma: 66
+      astro.general: 46
+      ml.sci: 84
+      ml.bayes: 40
+      ml.ml: 30
+      qmem.memory: top
+      qmem.eit: top
+      qmem.network: 72
+      atoms.rydberg: top
+      atoms.neutral: 86
+      qopt.optics: 84
+      qinfo.computing: 70
+      qinfo.hardware: 58
+      qinfo.theory: 50
+      qinfo.general: 46
+      phys: 14
+    cross_field: 0.2
+    kinds: {postdoc: 28, internship: 16, fellowship: 14, school: 16, workshop: 14, conference: 12, programme: 8, talk: -4}
+    works: {hybrid: 4, wet: 0, dry: 6}
+    regions: {europe: 8, india: 6, north-america: 5, asia-pacific: 6, remote: 4, middle-east: 2, africa: 1, latin-america: 1}
+    senior: -30
+    visa: {sponsors: 6, restricted: -30}
+    cv: 22
+    search: &both
+      terms: ["postdoc stellar spectroscopy machine learning", "postdoc quantum memory", "postdoc stellar parameters", "postdoc Rydberg atoms", "postdoc machine learning astronomy",
+              "postdoc quantum optics", "postdoc Bayesian deep learning science", "postdoc electromagnetically induced transparency", "visiting PhD student astronomy", "visiting PhD student quantum optics"]
+      places: ["Europe", "Germany", "United Kingdom", "Austria", "Switzerland", "Spain", "Italy", "France", "India", "Japan", "Singapore", "Canada", "Australia", "United States"]
+
   quantum:
     label: "Quantum first"
     blurb: >-
@@ -42,7 +78,7 @@ profiles:
       places: ["Europe", "Germany", "United Kingdom", "Austria", "Switzerland", "France", "India", "Japan", "Singapore", "Canada", "Australia", "United States"]
 
   astro-ml:
-    label: "Astro & ML first"
+    label: "Stars & AI first"
     blurb: >-
       The PhD side of the work: stellar parameters, Bayesian neural networks and AI in astronomy move to the top. Quantum sinks but stays.
     interests:
@@ -70,19 +106,19 @@ profiles:
   postdoc-only:
     label: "Postdoc positions only"
     blurb: Postdoc adverts rise and everything else sinks. Good for a weekly check.
-    interests: *quantum
+    interests: *all
     cross_field: 0.18
     kinds: {postdoc: 45, internship: -35, fellowship: 10, school: -20, workshop: -25, conference: -25, programme: -20, talk: -40}
     regions: {europe: 8, india: 6, north-america: 5, asia-pacific: 6}
     senior: -30
     visa: {sponsors: 6, restricted: -35}
     cv: 24
-    search: *search
+    search: *both
 
   short-stays:
     label: "Short projects, visits and schools first"
     blurb: For a few months away during the PhD. Visits, internships, travel money and schools come first.
-    interests: *quantum
+    interests: *all
     cross_field: 0.18
     kinds: {postdoc: -20, internship: 40, fellowship: 30, school: 30, workshop: 22, conference: 8, programme: 12, talk: -8}
     regions: {india: 8, europe: 6, asia-pacific: 6, remote: 8}
@@ -90,4 +126,4 @@ profiles:
     senior: -35
     visa: {restricted: -30}
     cv: 20
-    search: *search
+    search: *both

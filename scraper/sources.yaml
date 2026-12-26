@@ -26,14 +26,14 @@ sources:
   query: "status:open and arxiv_categories:quant-ph"
   topics: [qinfo.general]
   min_expected: 10
-  verified: partly — the same API runs daily in Filament, with another category
+  verified: partly — the same API is in daily use, with another category
 - name: INSPIRE jobs (astrophysics)
   type: inspire_jobs
   group: Astronomy boards
   url: https://inspirehep.net/jobs
   topics: [astro.general]
   min_expected: 40
-  verified: 2026-12 — runs daily in Filament
+  verified: 2026-12 — in daily use
 - name: Astronomical Society of India job register
   type: asi
   group: India
@@ -41,31 +41,31 @@ sources:
   country: IN
   topics: [astro.general]
   min_expected: 2
-  verified: 2026-12 — runs daily in Filament
+  verified: 2026-12 — in daily use
 - name: Nature Careers
   type: rss
   parser: madgex
   group: Science boards
   url: https://www.nature.com/naturecareers/jobsrss/?keywords={q}
-  queries: [postdoc quantum optics, postdoc quantum information, postdoc Rydberg atoms, postdoc quantum memory, postdoc cold atoms, postdoc quantum computing, postdoc photonics quantum, postdoc machine learning astronomy, visiting PhD student quantum]
+  queries: [postdoc quantum optics, postdoc quantum memory, postdoc Rydberg atoms, postdoc cold atoms, postdoc quantum computing, postdoc quantum information, postdoc stellar astrophysics, postdoc stellar spectroscopy, postdoc astronomy machine learning, postdoc exoplanets, postdoc scientific machine learning, postdoc astronomy data, visiting PhD student physics]
   min_expected: 10
-  verified: 2026-11 — the feed runs daily in Chrysalis, Filament and Polariton with other keywords
+  verified: 2026-11 — the feed is read daily, here with his keywords
 - name: Science Careers (AAAS)
   type: rss
   parser: madgex
   group: Science boards
   url: https://jobs.sciencecareers.org/jobsrss/?keywords={q}
-  queries: [quantum postdoc, quantum optics, astrophysics postdoctoral]
+  queries: [quantum postdoc, quantum optics, astrophysics postdoctoral, astronomy postdoctoral]
   min_expected: 1
-  verified: 2026-11 — the same feed runs in Polariton
+  verified: 2026-11 — the same feed is in daily use
 - name: Times Higher Education Jobs
   type: rss
   parser: madgex
   group: Science boards
   url: https://www.timeshighereducation.com/unijobs/jobsrss/?keywords={q}
-  queries: [postdoc quantum, quantum optics research associate, postdoctoral astrophysics]
+  queries: [postdoc quantum, quantum optics research associate, postdoctoral astrophysics, postdoctoral astronomy, research associate stellar, research associate machine learning physics]
   min_expected: 1
-  verified: 2026-11 — the same feed runs in Polariton
+  verified: 2026-11 — the same feed is in daily use
 - name: Max Planck Society
   type: rss
   parser: mpg
@@ -74,7 +74,7 @@ sources:
   country: DE
   sector: academic
   min_expected: 3
-  verified: 2026-12 — the same feed runs daily in Chrysalis
+  verified: 2026-12 — the same feed is in daily use
 - name: HyperSpace@GU (gravity and cosmology)
   type: rss
   parser: hyperspace
@@ -82,10 +82,10 @@ sources:
   url: https://hyperspace.uni-frankfurt.de/category/jobs/feed/
   topics: [astro.general]
   min_expected: 1
-  verified: 2026-12 — runs daily in Filament
+  verified: 2026-12 — in daily use
 - name: AcademicJobsOnline, astronomy and astrophysics
   type: ajo
   group: Astronomy boards
   url: https://academicjobsonline.org/ajo/Astronomy%20and%20Astrophysics
   min_expected: 5
-  verified: 2026-12 — runs daily in Filament
+  verified: 2026-12 — in daily use

@@ -11,7 +11,7 @@ sources:
   title_cells: 2
   skip_if: \bClosed\b
   min_expected: 0
-  verified: 2026-11 — runs daily in Filament; only physics posts are kept here
+  verified: 2026-11 — in daily use; only physics posts are kept here
   include: quantum|physic|astro|photon|optic|atom
   topics:
   - phys.general
@@ -26,7 +26,7 @@ sources:
   keep_untagged: true
   exclude: clerk|driver|security|canteen|administrat|tender|accounts|consultant|communicator|officer|library|medical|hindi|ERP|civil|\bSCM\b
   min_expected: 0
-  verified: 2026-12 — the same page runs in Filament; here the quantum posts are kept
+  verified: 2026-12 — the same page is in daily use; here the quantum posts are kept
 - name: PRL Ahmedabad, advertisements
   url: https://www.prl.res.in/prl-eng/advertisement
   group: India

@@ -12,23 +12,23 @@ site, and `python scraper/doctor.py --probe <slug>` finds a company's right job 
 | Source | Read as | Status | Notes |
 |---|---|---|---|
 | [Quantiki postdoc positions](https://www.quantiki.org/job-type/postdoc) | job-link page | confirmed | 2026-12 — address seen in search results; the daily run confirms it |
-| [INSPIRE jobs (quantum physics)](https://inspirehep.net/jobs) | inspire_jobs | partly confirmed | partly — the same API runs daily in Filament, with another category |
+| [INSPIRE jobs (quantum physics)](https://inspirehep.net/jobs) | inspire_jobs | partly confirmed | partly — the same API is in daily use, with another category |
 
 ## Astronomy boards
 
 | Source | Read as | Status | Notes |
 |---|---|---|---|
-| [INSPIRE jobs (astrophysics)](https://inspirehep.net/jobs) | inspire_jobs | confirmed | 2026-12 — runs daily in Filament |
-| [HyperSpace@GU (gravity and cosmology)](https://hyperspace.uni-frankfurt.de/category/jobs/feed/) | RSS feed | confirmed | 2026-12 — runs daily in Filament |
-| [AcademicJobsOnline, astronomy and astrophysics](https://academicjobsonline.org/ajo/Astronomy%20and%20Astrophysics) | ajo | confirmed | 2026-12 — runs daily in Filament |
+| [INSPIRE jobs (astrophysics)](https://inspirehep.net/jobs) | inspire_jobs | confirmed | 2026-12 — in daily use |
+| [HyperSpace@GU (gravity and cosmology)](https://hyperspace.uni-frankfurt.de/category/jobs/feed/) | RSS feed | confirmed | 2026-12 — in daily use |
+| [AcademicJobsOnline, astronomy and astrophysics](https://academicjobsonline.org/ajo/Astronomy%20and%20Astrophysics) | ajo | confirmed | 2026-12 — in daily use |
 
 ## India
 
 | Source | Read as | Status | Notes |
 |---|---|---|---|
-| [Astronomical Society of India job register](https://astron-soc.in/list-of-jobs) | asi | confirmed | 2026-12 — runs daily in Filament |
-| [IISc Bengaluru, contract and project staff](https://www.iisc.ac.in/careers/contract-project-staff) | notice page | confirmed | 2026-11 — runs daily in Filament; only physics posts are kept here |
-| [RRI Bengaluru, openings](https://www.rri.res.in/careers/regular-other-openings) | notice page | confirmed | 2026-12 — the same page runs in Filament; here the quantum posts are kept |
+| [Astronomical Society of India job register](https://astron-soc.in/list-of-jobs) | asi | confirmed | 2026-12 — in daily use |
+| [IISc Bengaluru, contract and project staff](https://www.iisc.ac.in/careers/contract-project-staff) | notice page | confirmed | 2026-11 — in daily use; only physics posts are kept here |
+| [RRI Bengaluru, openings](https://www.rri.res.in/careers/regular-other-openings) | notice page | confirmed | 2026-12 — the same page is in daily use; here the quantum posts are kept |
 | [PRL Ahmedabad, advertisements](https://www.prl.res.in/prl-eng/advertisement) | notice page | confirmed | 2026-12 — page read; it gives no closing dates, so only notices from the last 60 days are kept |
 | [IIA Bengaluru, job openings](https://www.iiap.res.in/iia_jobs/) | notice page | confirmed | 2026-12 — page read; only office posts open in December. The fellowship rounds are under Programmes |
 | [ARIES Nainital, announcements](https://aries.res.in/announcement) | notice page | partly confirmed | partly — board read every day by Event Horizon 2.0 for its meetings |
@@ -38,10 +38,10 @@ site, and `python scraper/doctor.py --probe <slug>` finds a company's right job 
 
 | Source | Read as | Status | Notes |
 |---|---|---|---|
-| [Nature Careers](https://www.nature.com/naturecareers/jobsrss/?keywords=) | RSS feed | confirmed | 2026-11 — the feed runs daily in Chrysalis, Filament and Polariton with other keywords |
-| [Science Careers (AAAS)](https://jobs.sciencecareers.org/jobsrss/?keywords=) | RSS feed | confirmed | 2026-11 — the same feed runs in Polariton |
-| [Times Higher Education Jobs](https://www.timeshighereducation.com/unijobs/jobsrss/?keywords=) | RSS feed | confirmed | 2026-11 — the same feed runs in Polariton |
-| [Max Planck Society](https://www.mpg.de/feeds/jobs.rss) | RSS feed | confirmed | 2026-12 — the same feed runs daily in Chrysalis |
+| [Nature Careers](https://www.nature.com/naturecareers/jobsrss/?keywords=) | RSS feed | confirmed | 2026-11 — the feed is read daily, here with his keywords |
+| [Science Careers (AAAS)](https://jobs.sciencecareers.org/jobsrss/?keywords=) | RSS feed | confirmed | 2026-11 — the same feed is in daily use |
+| [Times Higher Education Jobs](https://www.timeshighereducation.com/unijobs/jobsrss/?keywords=) | RSS feed | confirmed | 2026-11 — the same feed is in daily use |
+| [Max Planck Society](https://www.mpg.de/feeds/jobs.rss) | RSS feed | confirmed | 2026-12 — the same feed is in daily use |
 
 ## Quantum companies
 
@@ -64,7 +64,7 @@ site, and `python scraper/doctor.py --probe <slug>` finds a company's right job 
 
 | Source | Read as | Status | Notes |
 |---|---|---|---|
-| [Talks online (researchseminars.org)](https://researchseminars.org) | JSON API | confirmed | 2026-12 — the same reader runs daily in Filament, with other topics |
+| [Talks online (researchseminars.org)](https://researchseminars.org) | JSON API | confirmed | 2026-12 — the same reader is in daily use, with other topics |
 | [IIA seminars](https://events.iiap.res.in/category/6/events.ics) | iCal feed | confirmed | 2026-12 — runs daily in Event Horizon 2.0 |
 | [TIFR astronomy seminars](https://www.tifr.res.in/~daa/events_scheduled.html) | public calendar | confirmed | 2026-12 — runs daily in Event Horizon 2.0 |
 | [TIFR SciTalks](https://scitalks.tifr.res.in) | Indico API | confirmed | 2026-12 — runs daily in Event Horizon 2.0 |
@@ -109,6 +109,10 @@ Listed in `scraper/news.yaml`. The **Sources** tab shows which ones answered on 
 | [arXiv · photon gates and quantum networks](https://export.arxiv.org/api/query) | paper |
 | [arXiv · neutral-atom quantum computing](https://export.arxiv.org/api/query) | paper |
 | [arXiv · machine learning for stars](https://export.arxiv.org/api/query) | paper |
+| [arXiv · stellar spectra and parameters](https://export.arxiv.org/api/query) | paper |
+| [arXiv · uncertainty and Bayesian deep learning](https://export.arxiv.org/api/query) | paper |
+| [arXiv · posteriors for astronomy](https://export.arxiv.org/api/query) | paper |
+| [arXiv · asteroseismology and cool stars](https://export.arxiv.org/api/query) | paper |
 | [PRX Quantum](https://feeds.aps.org/rss/recent/prxquantum.xml) | journal |
 | [Physical Review Letters](https://feeds.aps.org/rss/recent/prl.xml) | journal |
 | [Physical Review A](https://feeds.aps.org/rss/recent/pra.xml) | journal |
@@ -117,9 +121,15 @@ Listed in `scraper/news.yaml`. The **Sources** tab shows which ones answered on 
 | [Nature Physics](https://api.crossref.org/journals/1745-2473/works) | journal, via Crossref |
 | [npj Quantum Information](https://api.crossref.org/journals/2056-6387/works) | journal, via Crossref |
 | [Nature Astronomy](https://api.crossref.org/journals/2397-3366/works) | journal, via Crossref |
+| [Astronomy & Astrophysics](https://api.crossref.org/journals/1432-0746/works) | journal, via Crossref |
+| [Monthly Notices of the RAS](https://api.crossref.org/journals/1365-2966/works) | journal, via Crossref |
+| [The Astrophysical Journal](https://api.crossref.org/journals/1538-4357/works) | journal, via Crossref |
+| [The Astronomical Journal](https://api.crossref.org/journals/1538-3881/works) | journal, via Crossref |
+| [Astronomy and Computing](https://api.crossref.org/journals/2213-1337/works) | journal, via Crossref |
 | [APS Physics](https://feeds.aps.org/rss/recent/physics.xml) | news |
 | [Phys.org quantum physics](https://phys.org/rss-feed/physics-news/quantum-physics/) | news |
 | [Physics World](https://physicsworld.com/feed/) | news |
 | [Quanta Magazine](https://api.quantamagazine.org/feed/) | news |
 | [The Quantum Insider](https://thequantuminsider.com/feed/) | news |
 | [AAS Nova](https://aasnova.org/feed/) | news |
+| [Phys.org astronomy](https://phys.org/rss-feed/space-news/astronomy/) | news |

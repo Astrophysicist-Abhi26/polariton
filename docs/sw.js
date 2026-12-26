@@ -1,7 +1,7 @@
 /* Polariton service worker: network first, so the site is always fresh online, and the
    last good copy (page, styles, openings, research, fonts) is shown when there is no signal. */
-const CACHE = "polariton-v2";
-const CORE = ["./", "index.html", "style.css", "app.js", "score.js", "scene.js", "research.js", "avirup.svg", "icon.svg", "manifest.webmanifest"];
+const CACHE = "polariton-v3";
+const CORE = ["./", "index.html", "style.css", "app.js", "score.js", "scene.js", "lab.js", "research.js", "avirup.svg", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

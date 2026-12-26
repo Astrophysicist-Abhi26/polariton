@@ -1,5 +1,5 @@
 """
-The taxonomy: Avirup's quantum work first (memory, Rydberg atoms, light), then AI for stars.
+The taxonomy: Avirup's two halves with equal standing. AI for stars (his PhD) and quantum light and matter.
 
 A sub-field id is "<field>.<name>" (qmem.memory). Patterns are case-insensitive regular expressions.
   "!..."  strong: one mention in the description is enough to tag the sub-field
@@ -38,13 +38,15 @@ SUBFIELDS = {
     "qinfo.theory": ("Quantum information & foundations", [r"!\bquantum information\b", r"!\b(quantum foundations|foundations of quantum)\b", r"!\b(quantum )?entanglement\b", r"!\bquantum (thermodynamics|metrology|sensing|sensors?|measurement|control)\b", r"!\bopen quantum systems?\b"]),
     "qinfo.general": ("Quantum science (general)", [r"!\bquantum (technolog\w*|science\w*|physics|research|phenomena|matter|materials)\b", r"@\bquantum\b(?! chemistry)", r"~\bquantum\b"]),
     # ── AI for stars ───────────────────────────────────────────────────────
-    "astroml.ml": ("Machine learning in astronomy", [r"!\b(machine|deep) learning (for|in|and) (astro\w*|cosmolog\w*|stellar)\b", r"!\bastro-?informatics\b", r"!\bastro-?statistics\b", r"!\b(astro\w*|cosmolog\w*) (and|&|with) (machine learning|artificial intelligence|AI|data science)\b", r"!\b(AI|artificial intelligence) (for|in) (astro\w*|cosmolog\w*)", r"!\bsimulation[- ]based inference\b"]),
-    "astro.stellar": ("Stars & stellar parameters", [r"!\bstellar (parameters?|astrophysics|physics|spectr\w+|evolution|populations?|structure|activity)\b", r"!\bastero-?seismolog\w*", r"!\bvariable stars?\b", r"!\bGaia (DR\d|data|mission|spectr\w+)\b", r"\bstars?\b", r"\bspectroscop(y|ic) surveys?\b"]),
+    "astroml.ml": ("Machine learning in astronomy", [r"!\b(machine|deep) learning (for|in|and) (astro\w*|cosmolog\w*|stellar)\b", r"!\bastro-?informatics\b", r"!\bastro-?statistics\b", r"!\b(machine|deep) learning\b[^.]{0,40}\b(stars?|stellar|galax\w+|exo-?planets?|spectr\w+|telescopes?|astronom\w+)\b", r"!\b(astro\w*|cosmolog\w*) (and|&|with) (machine learning|artificial intelligence|AI|data science)\b", r"!\b(AI|artificial intelligence) (for|in) (astro\w*|cosmolog\w*)", r"!\bsimulation[- ]based inference\b"]),
+    "astro.stellar": ("Stars & stellar parameters", [r"!\bstellar (parameters?|astrophysics|physics|spectr\w+|evolution|populations?|structure|activity|atmospheres?|abundances?|ages?|labels?|astronomy)\b", r"!\b(young|cool|low-mass|massive|variable|binary) stars?\b|\b(brown|M|ultracool) dwarfs?\b", r"!\bgalactic archa?eolog\w*", r"!\b(4MOST|SDSS-V|LAMOST|APOGEE|GALAH|Gaia-ESO)\b", r"!\bcepheids?\b|\bRR Lyrae\b", r"!\bastero-?seismolog\w*", r"!\bvariable stars?\b", r"!\bGaia (DR\d|data|mission|spectr\w+)\b", r"\bstars?\b", r"\bspectroscop(y|ic) surveys?\b"]),
     "astro.exoplanets": ("Exoplanets", [r"!\bexo-?planet\w*"]),
     "astro.plasma": ("Plasma, solar & MHD", [r"!\bmagneto-?hydrodynamic\w*|\bMHD\b", r"!\bsolar physics\b|\bheliophysics\b", r"!\bplasma (physics|astrophysics)\b", r"\bplasmas?\b"]),
     "astro.general": ("Astronomy & astrophysics", [r"!\bastronom\w*", r"!\bastro-?physic\w*", r"!\bcosmolog\w*", r"!\bgalax(y|ies)\b", r"!\btelescopes?\b", r"!\b(gravitational waves?|black holes?|neutron stars?)\b"]),
     # ── methods ────────────────────────────────────────────────────────────
     "ml.ml": ("AI & machine learning", [r"!\bmachine learning\b", r"!\bdeep learning\b", r"!\bartificial intelligence\b", r"!\bneural networks?\b", r"\bAI\b", r"\bfoundation models?\b", r"\breinforcement learning\b", r"\b(NeurIPS|ICML|ICLR|MLSS)\b"]),
+    "ml.sci": ("AI for science & trustworthy ML", [r"!\bbayesian (neural networks?|deep learning)\b", r"!\bscientific machine learning\b", r"!\b(AI|artificial intelligence|machine learning) for (science|physics|the physical sciences)\b", r"!\bphysics[- ]informed (neural|machine|deep)\w*", r"!\bprobabilistic machine learning\b",
+                                                      r"@\buncertainty quantification\b", r"@\btrustworthy (AI|machine learning)\b"]),
     "ml.bayes": ("Bayesian & statistical inference", [r"!\bbayesian (neural networks?|inference|deep learning|methods)\b", r"!\buncertainty quantification\b", r"!\bstatistical (methods|inference|learning)\b", r"\bbayesian\b", r"~\bdata science\b"]),
     # ── general ────────────────────────────────────────────────────────────
     "phys.general": ("Physics (general)", [r"!\bphysics\b", r"!\btheoretical physics\b", r"!\bcondensed matter\b", r"!\bquantum field theory\b"]),
@@ -56,7 +58,11 @@ def field_of(node):
 
 
 CONTEXT_ONLY = {"ml.ml", "ml.bayes", "phys.general"}
-AI_TOPICS = {"astroml.ml", "ml.ml", "ml.bayes"}
+AI_TOPICS = {"astroml.ml", "ml.ml", "ml.bayes", "ml.sci"}
+# The two halves of his work, for the site's switch and for taking turns in the lists.
+SIDES = {"stars": ("astroml", "astro", "ml"), "quantum": ("qmem", "atoms", "qopt", "qinfo")}
+# Close enough to his work that a title from particle theory or cosmology is still worth showing.
+CLOSE = {"qmem.memory", "qmem.eit", "qmem.network", "atoms.rydberg", "atoms.neutral", "qopt.optics", "qinfo.computing", "qinfo.hardware", "astroml.ml", "astro.stellar", "astro.exoplanets", "astro.plasma", "ml.sci", "ml.ml", "ml.bayes"}
 
 def _compile(pattern):
     title_only = pattern.startswith("@")

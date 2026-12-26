@@ -50,7 +50,7 @@ def test_nature_feed(fake_http):
 
 
 def test_added_by_hand(fake_http):
-    assert all(j["pinned"] and j["hints"]["kind"] in ("phd", "internship") for j in fetch_watchlist())
+    assert all(j["pinned"] and j["hints"]["kind"] in ("postdoc", "internship", "fellowship") for j in fetch_watchlist())
     got = fetch_issues("example/polariton")
     assert [(j["title"], j["hints"]["kind"], j["deadline"]) for j in got] == [("Visiting student, cold atoms", "internship", "2027-02-28")]
     assert [e["title"] for e in EV.run({"name": "x", "kind": "issues"})] == ["Quantum optics workshop"]

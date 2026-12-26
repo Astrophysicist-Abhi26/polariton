@@ -445,7 +445,7 @@ def payload(jobs, events, health, default_id, profiles, classifiers, sample=Fals
                    "sources_ok": sum(h["status"] in ("ok", "low") for h in health),
                    "by_region": dict(Counter(j["region"] for j in jobs))},
         "events": [public_event(e) for e in events],
-        "taxonomy": {"fields": T.FIELDS,
+        "taxonomy": {"fields": T.FIELDS, "sides": T.SIDES,
                      "subfields": {sid: {"label": lab, "field": T.field_of(sid)} for sid, (lab, _) in T.SUBFIELDS.items()}},
         "labels": {"kinds": K.ALL_KINDS, "job_kinds": list(K.KINDS), "event_kinds": list(K.EVENT_KINDS), "sectors": K.SECTORS, "works": K.WORKS, "visa": K.VISA, "levels": K.LEVELS,
                    "regions": REGIONS, "countries": {cc: v[0] for cc, v in COUNTRIES.items()}},

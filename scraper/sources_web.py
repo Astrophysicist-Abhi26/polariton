@@ -439,7 +439,7 @@ def fetch_worldwide_jobs(src):
 
 
 # ---------------------------------------------------------------------------
-# Astronomical Society of India job register, INSPIRE jobs, AcademicJobsOnline (from Filament)
+# Astronomical Society of India job register, INSPIRE jobs, AcademicJobsOnline
 # ---------------------------------------------------------------------------
 _ASI_KINDS = [(re.compile(r"post-?doc|research associate", re.I), "postdoc"), (re.compile(r"faculty", re.I), "faculty"),
               (re.compile(r"ph\.?d|JRF|SRF", re.I), "phd"), (re.compile(r"project", re.I), "project"), (re.compile(r"technical", re.I), "scientist")]

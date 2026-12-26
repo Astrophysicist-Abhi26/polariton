@@ -1,9 +1,11 @@
 # Short projects and visits he can apply for during the PhD, and postdoc fellowships to plan for.
 #   kind      short (a few weeks to a year away, during the PhD) | fellowship (postdoc fellowships, after the PhD)
 #   windows   [{label, opens, deadline, checked}] only when the date was read on the official site or a listing of the call
+#   side      stars | quantum | both: which half of his work it serves
 #   verified  true when the page and summary were checked. Everything else links to the official page and says so.
 programmes:
 - id: gsoc-2027
+  side: both
   kind: short
   name: Google Summer of Code 2027
   funder: Google, with open-source science projects
@@ -14,7 +16,98 @@ programmes:
   fit: Real coding problems without leaving Kolkata. QuTiP (simulating quantum optics) and ML4SCI (machine learning for science) have taken part before.
   windows: [{label: Proposals, opens: 2027-03-15, deadline: 2027-03-30, checked: 2026-12-26}]
   verified: true
+- id: eso-garching
+  side: stars
+  kind: short
+  name: ESO Early-Career Scientific Visitor Programme, Garching
+  funder: European Southern Observatory, near Munich
+  region: europe
+  length: 1 to 3 months
+  url: https://eso.org/sci/activities/garching/personnelvisitors/Policy_Early-Career_Scientific_Visitors_Garching.html
+  who: PhD students in astronomy, of any nationality, who stay enrolled for the whole visit. ESO pays a living allowance and generally covers travel. Four rounds a year.
+  fit: The best match for your PhD work. ESO builds the spectrographs that new stellar surveys rely on, so test your network on their spectra.
+  windows: [{label: Visits from June 2027, deadline: 2027-02-15, checked: 2026-12-26}, {label: Visits from September 2027, deadline: 2027-05-15, checked: 2026-12-26}]
+  verified: true
+- id: ictp-step
+  side: both
+  kind: short
+  name: ICTP/IAEA STEP sandwich fellowship
+  funder: ICTP, Trieste, Italy
+  region: europe
+  length: 3 months a year, for up to 3 years
+  url: https://www.ictp.it/opportunity/ictpiaea-sandwich-training-education-programme
+  who: PhD students enrolled in a developing country. EUR 1,400 a month plus travel. You fill in part one and your supervisor fills in part two; both must arrive by the deadline.
+  fit: Check the field first. ICTP lists condensed matter, astroparticle physics and quantitative science, so write to a possible host there before applying.
+  windows: [{label: 2027 call, opens: 2026-11-08, deadline: 2027-02-28, checked: 2026-12-26}]
+  verified: true
+- id: eso-chile
+  side: stars
+  kind: short
+  name: ESO Early-Career Visitor Programme, Chile
+  funder: European Southern Observatory, Santiago
+  region: latin-america
+  length: 1 to 4 months
+  url: https://www.eso.org/sci/activities/santiago/personnel/ecsvp.html
+  who: PhD students of any nationality. Applications are accepted at any time and looked at every month or two.
+  fit: No deadline to wait for. A small project on stellar spectra with an ESO astronomer would suit you.
+  verified: true
+- id: esa-archive
+  side: stars
+  kind: short
+  name: ESA Archival Research Visitor Programme
+  funder: European Space Agency, Madrid or Noordwijk
+  region: europe
+  length: Up to 3 months
+  url: https://www.cosmos.esa.int/web/esdc/visitor-programme
+  who: PhD students are encouraged. It is meant for institutes in ESA states; an earlier call also considered strong applications from outside, so ask them first. Recent rounds closed on 30 April and 10 November.
+  fit: Your method on Gaia spectra, beside the people who run the archive.
+  verified: true
+- id: flatiron-ccq
+  side: quantum
+  kind: short
+  name: CCQ Pre-Doctoral Program
+  funder: Center for Computational Quantum Physics, Flatiron Institute, New York
+  region: north-america
+  length: 4 months, paid
+  url: https://www.simonsfoundation.org/job/pre-doctoral-researcher/
+  who: PhD students, for a fall or a spring session. Your supervisor must agree in writing. The call for fall 2026 closed on 30 March 2026.
+  fit: A chance to simulate your atom and photon systems properly, with experts in quantum many-body numerics.
+  verified: true
+- id: riverlane
+  side: quantum
+  kind: short
+  name: Riverlane PhD research internship 2027
+  funder: Riverlane, Boston
+  region: north-america
+  length: Internship, paid
+  url: https://job-boards.eu.greenhouse.io/riverlane/jobs/5009045101
+  who: Current PhD students in physics or a neighbouring subject, with experience in simulation, decoding or quantum hardware. Check whether they can arrange a visa from India.
+  fit: Error correction is the open question in your memory designs. Your simulations and Python are the way in.
+  verified: true
+- id: quera-interns
+  side: quantum
+  kind: short
+  name: QuEra research internships
+  funder: QuEra Computing, Boston
+  region: north-america
+  length: Internship, on site
+  url: https://job-boards.greenhouse.io/queracomputinginc
+  who: Graduate students in physics. New posts come and go on this board. Check whether they can arrange a visa from India.
+  fit: They build computers from Rydberg atoms, the physics behind your routing scheme.
+  verified: true
+- id: sao-predoc
+  side: stars
+  kind: short
+  name: SAO Predoctoral Program
+  funder: Center for Astrophysics, Harvard and Smithsonian
+  region: north-america
+  length: 6 months or more
+  url: https://cfa.harvard.edu/opportunities/graduate-undergraduate-programs/predoctoral-program
+  who: PhD students from any country who have finished their coursework and stay under their home supervisor. Agree the project with a scientist there first.
+  fit: Longer than a short visit, but this centre has machine learning and stellar groups.
+  verified: true
 - id: flatiron-cca
+  side: stars
   kind: short
   name: CCA Pre-Doctoral Program
   funder: Flatiron Institute, New York
@@ -25,6 +118,7 @@ programmes:
   fit: The strongest route for your stellar-parameter work, among people who build machine learning for astronomy.
   verified: true
 - id: mitacs-gra
+  side: both
   kind: short
   name: Mitacs Globalink Research Award
   funder: Mitacs, Canada
@@ -35,6 +129,7 @@ programmes:
   fit: A defined project with a Canadian group. The award of CAD 6,000 goes through the Canadian university.
   verified: true
 - id: daad-short
+  side: both
   kind: short
   name: DAAD Short-Term Research Grant
   funder: DAAD, Germany
@@ -45,6 +140,7 @@ programmes:
   fit: Would suit a visit to Darmstadt or Kaiserslautern, if your registration date still fits.
   verified: true
 - id: ernst-mach
+  side: both
   kind: short
   name: Ernst Mach Grant, worldwide
   funder: OeAD, Austria
@@ -55,6 +151,7 @@ programmes:
   fit: The way to spend a few months with a group at TU Wien or elsewhere in Austria.
   verified: true
 - id: swiss-research
+  side: both
   kind: short
   name: Swiss Government Excellence Research Fellowship
   funder: Swiss Confederation
@@ -65,6 +162,7 @@ programmes:
   fit: Longer than a short project, but a way to work with the quantum memory group in Geneva.
   verified: true
 - id: raman-charpak
+  side: both
   kind: short
   name: Raman-Charpak Fellowship
   funder: CEFIPRA, India and France
@@ -75,6 +173,7 @@ programmes:
   fit: Probably too late if you began in 2023. Check your registration year before planning on it.
   verified: true
 - id: unitary
+  side: quantum
   kind: short
   name: Unitary Foundation microgrants
   funder: Unitary Foundation
@@ -85,6 +184,7 @@ programmes:
   fit: If one of your simulations can become an open package, this may fund the work.
   verified: false
 - id: fulbright-nehru
+  side: both
   kind: short
   name: Fulbright-Nehru Doctoral Research Fellowship
   funder: USIEF
@@ -95,6 +195,7 @@ programmes:
   fit: A longer stay with a US group, for example on QRAM or on machine learning for spectra.
   verified: false
 - id: msca-pf
+  side: both
   kind: fellowship
   name: Marie Skłodowska-Curie Postdoctoral Fellowships
   funder: European Union
@@ -105,6 +206,7 @@ programmes:
   fit: Start talking to a host several months ahead, ideally after a first piece of work together.
   verified: false
 - id: humboldt
+  side: both
   kind: fellowship
   name: Humboldt Research Fellowship
   funder: Alexander von Humboldt Foundation, Germany
@@ -115,6 +217,7 @@ programmes:
   fit: Darmstadt, Kaiserslautern and Bonn all have groups close to your work.
   verified: false
 - id: jsps
+  side: both
   kind: fellowship
   name: JSPS Postdoctoral Fellowships
   funder: Japan Society for the Promotion of Science
@@ -125,6 +228,7 @@ programmes:
   fit: A route back to the quantum-walk QRAM group in Tokyo.
   verified: false
 - id: anrf-npdf
+  side: both
   kind: fellowship
   name: ANRF postdoctoral fellowships
   funder: Anusandhan National Research Foundation, India
@@ -134,3 +238,25 @@ programmes:
   who: Indian researchers with a PhD. Calls and rules are on the ANRF site.
   fit: A way to stay in India, for example with a Rydberg or EIT group.
   verified: false
+- id: eso-fellow
+  side: stars
+  kind: fellowship
+  name: ESO Fellowship
+  funder: European Southern Observatory
+  region: europe
+  length: Postdoc in Garching or Chile
+  url: https://www.eso.org/sci/activities/fellowships-and-studentships.html
+  who: Astronomers with a recent PhD. Dates and rules are on the ESO site.
+  fit: A natural next step after an ESO visit during the PhD.
+  verified: false
+- id: flatiron-rf
+  side: both
+  kind: fellowship
+  name: Flatiron Research Fellowships
+  funder: Flatiron Institute, New York
+  region: north-america
+  length: Postdoc
+  url: https://www.simonsfoundation.org/careers/?tab=job-openings
+  who: Researchers with a PhD. The round for 2027 asked for papers by the end of October 2026, so look again in autumn 2027.
+  fit: One institute with a centre for astrophysics and one for quantum physics. Both halves of your work have a home there.
+  verified: true

@@ -1,4 +1,5 @@
 import datetime as dt
+import hashlib
 import os
 import re
 
@@ -56,22 +57,27 @@ def test_events():
 def test_programmes():
     ids = set()
     for p in load("programmes.yaml")["programmes"]:
-        assert p["id"] not in ids and p["url"].startswith("https://") and p["kind"] in ("short", "fellowship"), p["id"]
+        assert p["id"] not in ids and p["url"].startswith("https://") and p["kind"] in ("short", "fellowship") and p["side"] in ("stars", "quantum", "both"), p["id"]
         assert p["region"] in ("europe", "india", "global", "north-america", "asia-pacific", "latin-america") and p["who"] and p["fit"]
         ids.add(p["id"])
         for w in p.get("windows") or []:
             assert isinstance(w["deadline"], dt.date) and w["checked"] and p["verified"], p["id"]
 
 
+STARS, QUANTUM = {"spectra", "bayes", "surveys"}, {"theory", "labs", "memory", "qram"}
+
+
 def test_people_to_write_to():
     d, ids = load("people.yaml"), set()
     for p in d["people"]:
-        assert p["id"] not in ids and p["page"].startswith(("https://", "http://")) and p["group"] in ("theory", "labs", "memory", "qram", "stars"), p["id"]
+        assert p["id"] not in ids and p["page"].startswith(("https://", "http://")) and p["group"] in STARS | QUANTUM, p["id"]
         assert p["country"] in COUNTRIES and p["name"] and p["role"] and p["institute"] and p["city"] and p["why"] and p["idea"], p["id"]
         assert not p.get("paper") or (p["paper"]["title"] and p["paper"]["url"].startswith("https://") and p["paper"]["year"] <= dt.date.today().year + 1), p["id"]
         assert not re.search(r"[\w.+-]+@[\w-]+\.\w+", str(p)), p["id"]             # e-mail addresses stay on their own pages
         ids.add(p["id"])
-    assert 3 <= sum(bool(p.get("start")) for p in d["people"]) <= 7
+    n = {k: [p for p in d["people"] if p["group"] in g] for k, g in (("stars", STARS), ("quantum", QUANTUM))}
+    assert abs(len(n["stars"]) - len(n["quantum"])) <= 1                                     # his two halves get equal room
+    assert sum(bool(p.get("start")) for p in n["stars"]) == sum(bool(p.get("start")) for p in n["quantum"]) >= 3
     assert all(t["id"] and t["subject"] and "[" in t["body"] for t in d["templates"])
 
 
@@ -80,6 +86,35 @@ def test_the_public_page_gives_only_a_first_name():
     assert " " not in site["person"].strip()
     html = open(os.path.join(SC, "..", "docs", "index.html"), encoding="utf-8").read()
     assert 'content="noindex' in html
+
+
+def test_both_halves_have_equal_standing():
+    d = load("profiles.yaml")
+    w = d["profiles"][d["default"]]["interests"]
+    assert d["default"] == "balanced" and {w[k] for k in ("astroml", "astro.stellar", "qmem.memory", "qmem.eit", "atoms.rydberg")} == {"top"}
+    p = [x["side"] for x in load("programmes.yaml")["programmes"]]
+    assert abs(p.count("stars") - p.count("quantum")) <= 2
+    assert set(T.SIDES["stars"]) | set(T.SIDES["quantum"]) | {"phys"} == set(T.FIELDS)
+    feeds = [s for s in load("news.yaml")["sources"] if s["type"] == "arxiv"]
+    assert abs(sum(s["thread"] in ("astroml", "spectra", "trust", "stars") for s in feeds) * 2 - len(feeds)) <= 2
+
+
+# Names and site names that must not appear, as fingerprints so that this file does not spell them out either.
+OTHERS = {"0f65aeff4a", "5b45a16739", "777c15f3f0", "9f01eccbee", "c63da39ed1", "e5289e584b"}
+
+
+def test_the_site_is_his_alone():
+    """The page grew out of sites made for other people; none of their names may show here."""
+    root = os.path.join(SC, "..")
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__", "build", "cache")]
+        for f in files:
+            if f == os.path.basename(__file__) or f in ("jobs.json", "news.json") or not f.endswith((".py", ".yaml", ".yml", ".md", ".html", ".js", ".css", ".svg", ".webmanifest", ".java", ".xml", ".txt")):
+                continue
+            text = open(os.path.join(base, f), encoding="utf-8").read()
+            assert not OTHERS & {hashlib.sha1(w.encode()).hexdigest()[:10] for w in set(re.findall(r"[a-z]+", text.lower()))}, f
+    html = open(os.path.join(root, "docs", "index.html"), encoding="utf-8").read()
+    assert "<title>Avirup" in html
 
 
 def test_no_contact_details_or_marks_in_the_repository():

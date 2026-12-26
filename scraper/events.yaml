@@ -6,7 +6,7 @@
 
 sources:
   - {name: Talks online (researchseminars.org), kind: researchseminars, group: "Events · talks", url: "https://researchseminars.org", min_expected: 0,
-     verified: "2026-12 — the same reader runs daily in Filament, with other topics"}
+     verified: "2026-12 — the same reader is in daily use, with other topics"}
   - {name: HEASARC high-energy meetings, kind: heasarc, group: "Events · astronomy", url: "https://heasarc.gsfc.nasa.gov/docs/heasarc/meetings.html",
      declared: [astrophysics], min_expected: 5, verified: "2026-12 — 19 meetings read from the live page"}
   - {name: CADC international astronomy meetings, kind: cadc, group: "Events · astronomy", url: "https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/meetings/",
@@ -113,3 +113,19 @@ curated:
     end: 2027-02-16
     why: Astronomy in India, all fields. Abstracts have closed; you can still attend.
     checked: 2026-12-23
+  - title: European Astronomical Society Annual Meeting (EAS 2027)
+    type: conference
+    url: https://eas.unige.ch/EAS_meeting/
+    location: Austria Centre Vienna, Vienna, Austria
+    start: 2027-06-21
+    end: 2027-06-25
+    why: Europe's main astronomy meeting. In 2026 abstracts and fee-waiver requests both closed on 3 March, so watch the page from late January.
+    checked: 2026-12-26
+  - title: "Stellar Ages as Cosmic Clocks: from the Milky Way to the Universe"
+    type: conference
+    url: https://www.benasque.org/
+    location: Benasque Science Center, Benasque, Spain
+    start: 2027-02-08
+    end: 2027-02-12
+    why: Stellar parameters are the raw material for ages, so the talks are close to your PhD. Abstracts closed on 1 October 2026.
+    checked: 2026-12-26

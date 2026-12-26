@@ -7,5 +7,71 @@
 #     location: Vienna, Austria
 #     deadline: 2027-01-15
 #     kind: postdoc          # postdoc | internship | fellowship
+#     topics: [astro.stellar]   # optional, ids from taxonomy.py
 #     notes: Seen in a mailing list
-positions: []
+positions:
+  # The AAS register does not take automated readers, so these stellar adverts were added by hand.
+  - title: "Machine Learning and Young Stars: Postdoctoral Research Fellow"
+    url: https://aas.org/jobregister/ad/08eccac2
+    org: "Center for Astrophysics, Harvard and Smithsonian"
+    location: "Cambridge, MA, USA"
+    deadline: 2027-01-15
+    kind: postdoc
+    topics: [astroml.ml, astro.stellar]
+    notes: "The closest advert to your PhD. They infer the properties of young stars from archive data with simulation-based inference, and experience in stellar parameters and machine learning is wanted. Advert read on 26 December 2026."
+  - title: "Three postdoctoral positions in Galactic Archaeology and Stellar Astrophysics"
+    url: https://aas.org/jobregister/ad/a2ed5866
+    org: "Masaryk University"
+    location: "Brno, Czechia"
+    deadline: 2027-02-28
+    kind: postdoc
+    topics: [astro.stellar]
+    notes: "Stellar spectroscopy, chemical abundances and RR Lyrae stars, with Gaia and high-resolution spectra. Four years. A PhD is needed by the starting date. Advert read on 26 December 2026."
+  - title: "High-resolution spectra of planets, stars and brown dwarfs: postdoc"
+    url: https://aas.org/jobregister/ad/e95927b0
+    org: "University of Kansas"
+    location: "Lawrence, KS, USA"
+    deadline: 2027-02-01
+    kind: postdoc
+    topics: [astro.stellar, astro.exoplanets]
+    notes: "Spectroscopy and model atmospheres of cool stars, brown dwarfs and exoplanets, and software to analyse the spectra. Start date can be discussed. Advert read on 26 December 2026."
+  - title: "Postdoctoral positions at IUCAA, Pune"
+    url: https://aas.org/jobregister/ad/b6c2d79d
+    org: "Inter-University Centre for Astronomy and Astrophysics (IUCAA)"
+    location: "Pune, India"
+    deadline: 2027-01-14
+    kind: postdoc
+    topics: [astro.general]
+    notes: "The yearly postdoctoral round at IUCAA. Seen in the AAS list on 26 December 2026; open the advert for the fields and rules."
+  - title: "4MOST Postdoctoral Fellow"
+    url: https://aas.org/jobregister/ad/202d613f
+    org: "Max Planck Institute for Extraterrestrial Physics"
+    location: "Garching, Germany"
+    deadline: 2027-01-15
+    kind: postdoc
+    topics: [astro.stellar]
+    notes: "4MOST is the survey spectrograph that will observe millions of stars. Seen in the AAS list on 26 December 2026; open the advert to see whether the project is on stars or galaxies."
+  - title: "Postdoctoral Fellow: machine learning for astronomical discovery"
+    url: https://aas.org/jobregister/ad/835306d0
+    org: "University of the Western Cape"
+    location: "Cape Town, South Africa"
+    deadline: 2027-01-31
+    kind: postdoc
+    topics: [astroml.ml]
+    notes: "Seen in the AAS list on 26 December 2026; open the advert for the details."
+  - title: "Postdoctoral research on resolved stellar populations"
+    url: https://aas.org/jobregister/ad/f5f4d193
+    org: "Space Telescope Science Institute"
+    location: "Baltimore, MD, USA"
+    deadline: 2027-01-22
+    kind: postdoc
+    topics: [astro.stellar]
+    notes: "Seen in the AAS list on 26 December 2026; open the advert for the details."
+  - title: "Postdoctoral position in Cepheid astrophysics"
+    url: https://aas.org/jobregister/ad/b777c213
+    org: "Nicolaus Copernicus Astronomical Center"
+    location: "Warsaw, Poland"
+    deadline: 2027-01-07
+    kind: postdoc
+    topics: [astro.stellar]
+    notes: "Seen in the AAS list on 26 December 2026; open the advert for the details."

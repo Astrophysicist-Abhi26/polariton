@@ -71,6 +71,9 @@ NOT_AN_OPENING = _rx(r"\binformation session\b|\bcareers? (fair|day|event)\b|\bw
                      r"\b(online|paid|certificate|certified) (course|training|internship program)\b|\bcertification\b", r"\badmit card\b|\bsyllabus\b|\bcut-?offs?\b", r"\bafter (12th|10th)\b",
                      r"\bAI (training|trainer|tutor)\b", r"\bremote AI\b|\bAI (research|expert) contract\b", r"\bREU\b|\bresearch experiences? for undergraduates\b", r"^master'?s (in|of|programme|program)\b", r"\bsummer teaching\b",
                      r"\b(mechanical|electrical|manufacturing|facilities) technician\b|\bproduct management\b|\bstaff\b[^,;:]{0,40}\bengineer\b")
+# Fields next door that share his words (entanglement, inference) but not his work. Kept only when the title itself names something close.
+FAR = _rx(r"\b(string theor\w+|strings|holograph\w*|quantum gravity|quantum fields?|lattice (gauge|field|QCD)|particle (theory|physics|phenomenology)|phenomenology|high[- ]energy (theory|theoretical|physics)|nuclear|neutrinos?|dark matter|colliders?|BSM|beyond the standard model)\b",
+          r"\b(cosmolog\w*|early[- ]universe|weak[- ]lensing|galaxy clusters?|line[- ]intensity|gravitational[- ](waves?|physics)|black holes?|spacetime|relativity|AGN|active galactic|21[- ]?cm|theoretical high)\b")
 CHINA_ONLY = _rx(r"\bCSC (funding|scholarship)\b", r"\bChina Scholarship Council\b")
 
 # ── experiments or computer ────────────────────────────────────────────────
@@ -206,6 +209,8 @@ def relevant(title, topics, keep_untagged=False, ai_source=False, kind=""):
     if re.search(r"\bsoftware engineer|\bdata engineer|\bdevops\b|\bfull[- ]stack|\bengineer trainee\b", title or "", re.I):
         return False
     core = [t for t in topics if t not in T.CONTEXT_ONLY]
+    if not keep_untagged and FAR.search(title or "") and not T.CLOSE & {sid for sid, _ in T.tag(title, "")}:
+        return False
     if ai_source:                                      # a company board lists hundreds of posts: keep the junior ones
         return kind in ("internship", "project", "fellowship", "phd", "postdoc") and bool(core or T.AI_TOPICS & set(topics) or re.search(r"research|fellow", title or "", re.I))
     return bool(core) or keep_untagged

@@ -17,7 +17,7 @@ def run(tmp_path, monkeypatch, name="jobs.json"):
 def test_offline_run_builds_the_site_data(tmp_path, monkeypatch):
     _, d = run(tmp_path, monkeypatch)
     titles = [j["title"] for j in d["jobs"]]
-    assert d["sample"] is True and d["profiles"]["default"] == "quantum" and d["programmes"]
+    assert d["sample"] is True and d["profiles"]["default"] == "balanced" and d["programmes"]
     assert {j["kind"] for j in d["jobs"]} <= {"postdoc", "internship", "fellowship"}
     assert "Postdoctoral researcher in quantum networks" in titles
     for gone in ("PhD position in quantum optics", "PhD position in optical quantum memory", "Postdoc in cancer immunology"):

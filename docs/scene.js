@@ -1,6 +1,6 @@
 /* Polariton: the animations, all plain canvas. Drawings and toy models, not data.
    #meadow  behind the page: a night sky, photon wave packets crossing it, Rydberg atoms with their blockade halos,
-            a stellar spectrum with an error band along the bottom, and a cat that is in two places until you look
+            pulsing stars, a stellar spectrum with an error band along the bottom, and a cat that is in two places until you look
    #ring    around the avatar: a ring of pretend atoms that catches a photon, holds it, and gives it back
    #spikes  the bench: a toy model of slow and stored light (electromagnetically induced transparency)
    Everything holds still for prefers-reduced-motion and pauses when the tab is hidden. */
@@ -37,7 +37,7 @@
     c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     M.stars = Array.from({ length: wide ? 110 : 55 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(0.6, 2.1), p: rnd(0, TAU), big: Math.random() < 0.07 }));
     M.atoms = (wide ? [[0.035, 0.24], [0.965, 0.3], [0.975, 0.66], [0.025, 0.58]] : [[0.94, 0.33], [0.06, 0.55]])
-      .map(([x, y], i) => ({ x: x * W, y: y * H, p: rnd(0, TAU), r: (wide ? 30 : 21) * rnd(0.88, 1.15), col: [ROSE, CYAN, LIME, GOLD][i % 4], lit: 0 }));
+      .map(([x, y], i) => ({ x: x * W, y: y * H, p: rnd(0, TAU), r: (wide ? 30 : 21) * rnd(0.88, 1.15), col: [ROSE, "#ffd9a0", CYAN, "#a9c4ff"][i % 4], star: i % 2 === 1, lit: 0 }));
     M.photons = [];
     M.cat = { x: W * (wide ? 0.07 : 0.14), x2: W * (wide ? 0.2 : 0.42), y: H - 6, s: wide ? 1 : 0.74, seen: 0, pick: 0, wait: rnd(4, 8) };
     for (let i = 0; i < 3; i++) launch(true);
@@ -56,7 +56,20 @@
     M.photons = M.photons.filter((p) => p.x > -200 && p.x < M.w + 200 && p.y > -100 && p.y < M.h + 100);
     for (const q of M.atoms) q.lit = Math.max(0, q.lit - dt * 0.45);
   }
+  /* A star that swells and shrinks, as real ones do: the ripples are its sound waves. */
+  function drawPulsar(g, q, calm, d) {
+    const y = q.y + Math.sin(M.t * 0.5 + q.p) * 6, beat = Math.sin(M.t * 1.5 + q.p), R = q.r * (0.62 + 0.045 * beat + 0.2 * q.lit);
+    g.save(); g.translate(q.x, y);
+    for (let k = 3; k; k--) { g.globalAlpha = calm * (0.07 + 0.05 * q.lit); oval(g, 0, 0, R * (1 + k * 0.32), R * (1 + k * 0.32), 0, q.col); }
+    g.globalAlpha = calm * 0.5; g.strokeStyle = q.col; g.lineWidth = 1.8;
+    for (let k = 0; k < 2; k++) { const u = (M.t * 0.22 + k / 2 + q.p) % 1; g.globalAlpha = calm * 0.45 * (1 - u); g.beginPath(); g.arc(0, 0, R * (1.1 + u * 1.1), 0, TAU); g.stroke(); }
+    g.globalAlpha = calm; oval(g, 0, 0, R, R, 0, q.col, 3);
+    g.globalAlpha = calm * 0.4; oval(g, -R * 0.3, -R * 0.32, R * 0.32, R * 0.22, -0.6, "#ffffff");
+    g.globalAlpha = calm * 0.35; oval(g, R * 0.3, R * 0.16, R * 0.13, R * 0.09, 0, d ? "#6d4a1e" : INK); oval(g, R * 0.12, R * 0.42, R * 0.09, R * 0.06, 0, d ? "#6d4a1e" : INK);
+    g.restore();
+  }
   function drawAtom(g, q, calm, d) {
+    if (q.star) { drawPulsar(g, q, calm, d); return; }
     const y = q.y + Math.sin(M.t * 0.6 + q.p) * 7, R = q.r;
     g.save(); g.translate(q.x, y);
     g.globalAlpha = calm * (0.1 + 0.22 * q.lit); oval(g, 0, 0, R * (1.55 + 0.35 * q.lit), R * (1.55 + 0.35 * q.lit), 0, q.col);      // blockade sphere
@@ -139,9 +152,10 @@
   }
 
   // ── the avatar: tap for a one-liner, goggles included ────────────────────
-  const QUIPS = ["Slow light, fast coffee.", "Stored a photon. Lost a pen.", "Blockade: one excitation at a time. Same with my to-do list.", "I was in a superposition of applied and not applied.",
-    "Dark state: calm, stable, emits nothing.", "My prior says you should apply. Broadly.", "Error bars first, bragging later.", "Please do not observe the cat.", "Transparent, given the right control field.",
-    "Effective temperature of this lab: deadline.", "Read the new preprint before your supervisor does.", "Fidelity high, sleep low."];
+  const QUIPS = ["This star is 5,760 K, give or take my error bar.", "Slow light, fast coffee.", "Error bars first, bragging later.", "Stored a photon. Lost a pen.",
+    "I asked a star its temperature. It gave me a distribution.", "Blockade: one excitation at a time. Same with my to-do list.", "My prior says you should apply. Broadly.", "Dark state: calm, stable, emits nothing.",
+    "Any questions? The posterior has plenty.", "Please do not observe the cat.", "Metal-poor star, idea-rich student.", "Transparent, given the right control field.",
+    "Trained on spectra, tested on deadlines.", "I sent one walker down every road at once."];
   let quip = -1;
   function sayNext() { const el = $("#quip"); if (!el) return; quip = quip < 0 ? new Date().getDate() % QUIPS.length : (quip + 1) % QUIPS.length; el.textContent = QUIPS[quip]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
   function avatar() {
@@ -161,7 +175,7 @@
   // ── the ring of atoms around the portrait: write, hold, read ─────────────
   const NA = 26, R_ = { t: 0, stored: 0, read: 0, a0: Math.PI * 1.1, atoms: [], wrote: false, sent: false };
   const CYCLE = 6.4, IN = 1.5, HOLD = 4.2, OUT_ = 4.4;
-  function buildRing() { R_.atoms = Array.from({ length: NA }, (_, i) => ({ a: (i * TAU) / NA, col: COLS[i % 5], v: 0, p: rnd(0, TAU) })); }
+  function buildRing() { R_.atoms = Array.from({ length: NA }, (_, i) => ({ a: (i * TAU) / NA, col: COLS[i % 5], star: i % 2 === 1, v: 0, p: rnd(0, TAU) })); }
   const away = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
   function stepRing(dt) {
     const was = R_.t % CYCLE;
@@ -188,6 +202,11 @@
     R_.atoms.forEach((q) => {
       const x = Math.cos(q.a) * rr, y = Math.sin(q.a) * rr;
       if (q.v > 0.04) { g.globalAlpha = q.v * 0.4; oval(g, x, y, R * 0.075, R * 0.075, 0, q.col); }
+      if (q.star) {                                                                 // every other place on the ring is a small star
+        const r = R * (0.032 + 0.014 * q.v); g.save(); g.translate(x, y); g.rotate(q.a + R_.t * 0.15); g.globalAlpha = 0.45 + 0.55 * q.v; g.beginPath();
+        for (let k = 0; k < 10; k++) { const h = k % 2 ? r * 0.5 : r, a = (k * Math.PI) / 5; g[k ? "lineTo" : "moveTo"](Math.cos(a) * h, Math.sin(a) * h); }
+        g.closePath(); g.fillStyle = GOLD; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.restore(); g.globalAlpha = 1; return;
+      }
       g.globalAlpha = 1; oval(g, x, y, R * 0.028, R * 0.028, 0, d ? "#2c2568" : "#e4e0ff", 4);
       g.globalAlpha = 0.18 + 0.82 * q.v; oval(g, x, y, R * 0.021, R * 0.021, 0, q.col);
       g.globalAlpha = 0.35 + 0.65 * q.v; const e = R * (0.034 + 0.018 * q.v), th = R_.t * 2.4 + q.p; oval(g, x + Math.cos(th) * e, y + Math.sin(th) * e, 4.5, 4.5, 0, GOLD);

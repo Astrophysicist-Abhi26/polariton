@@ -1,7 +1,8 @@
-# Polariton: quantum companies with a public job-board API. Many posts are read; only PhD, internship,
+# Polariton: quantum companies with a public job-board API. Many posts are read; only postdoc, internship,
 # fellowship and junior research roles are kept. A name that does not answer shows as "Unconfirmed" in Sources.
 # Find a board's name:  python scraper/doctor.py --probe <slug>
 companies:
   - {name: PsiQuantum, ats: greenhouse, slug: psiquantum, group: quantum, verified: true}
   - {name: IonQ, ats: greenhouse, slug: ionq, group: quantum, verified: true}
   - {name: QuEra Computing, ats: greenhouse, slug: queracomputinginc, group: quantum, verified: true}
+  - {name: Riverlane, ats: greenhouse, slug: riverlane, group: quantum, verified: false}

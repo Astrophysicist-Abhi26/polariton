@@ -1,11 +1,11 @@
 # Polariton
 
 Postdoc positions, short projects, people to write to, meetings and the latest research for Avirup, a PhD student who works on
-quantum memory, Rydberg atoms and light, and on machine learning for stars.
+machine learning for stars and on quantum memory, Rydberg atoms and light. The two halves count the same everywhere on the page.
 
 A polariton is light and matter travelling as one, and it can be held for a while and released when the moment is right. This site
 holds on to openings and papers so they are there when wanted. Every morning a GitHub Action reads about 40 public job and event
-sources and about 20 research feeds, keeps what is on topic, ranks it and publishes the page.
+sources and about 30 research feeds, keeps what is on topic, ranks it and publishes the page.
 
 | Tab | What it shows |
 |---|---|
@@ -14,19 +14,25 @@ sources and about 20 research feeds, keeps what is on topic, ranks it and publis
 | **People to write to** | Researchers close to his work, a recent paper of each, and letters to adapt |
 | **Latest research** | New preprints (arXiv), journal articles and research news by topic, with search and a reading list |
 | **Events** | Conferences, workshops, schools and talks on a timeline, with abstract deadlines |
-| **AI & stars** | Machine learning for astronomy |
 | **My tracker** | Applications, letters sent, notes and documents, with calendar export. Stays on the device |
 | **Search elsewhere** | Ready-made searches on sites that do not allow automatic reading |
 | **Sources** | The health of every source and feed |
 
-The *Rank for* menu switches between "Quantum first", "Astro & ML first", "Postdoc positions only" and "Short projects, visits and
+A switch under the tabs shows both halves (taking turns), stars and AI only, or quantum light and matter only.
+
+Below the tabs is **the lab**, three toy experiments: *Read a star* (a noisy spectrum and every star that could have made it, summed
+on a grid of 1,482 models), *Stop light* (storing a pulse in a cloud of atoms) and *Ask a quantum memory* (a binary-tree QRAM asked
+several addresses at once).
+
+The *Rank for* menu switches between "All my work, equally" (the default), "Quantum first", "Stars & AI first", "Postdoc positions only" and "Short projects, visits and
 schools first". Every card says why it scored what it did. PhD adverts, JRF and project posts and staff jobs are dropped
 (`scraper/site.yaml`).
 
 ## The Latest research window
 
-Feeds are listed in `scraper/news.yaml`. An item is kept when it falls in one of seven topics (quantum memory and QRAM; EIT, slow
-light and polaritons; Rydberg and neutral atoms; quantum optics; quantum computing; AI for astronomy; stars). Preprints and journal
+Feeds are listed in `scraper/news.yaml`. An item is kept when it falls in one of nine topics: AI for astronomy, stellar
+spectra, uncertainty and Bayesian networks, and stars on one side; quantum memory and QRAM, EIT and slow light, Rydberg and neutral
+atoms, quantum optics, and quantum computing on the other. Each side gets half the room. Preprints and journal
 articles stay for 45 days, news for 21. "Close to your papers" is a word-overlap score against `scraper/cv/avirup.txt`, not a
 judgement of quality. Titles, authors, a short excerpt and a link are shown; the full text is at the source. arXiv preprints are not
 peer reviewed.
@@ -46,6 +52,7 @@ peer reviewed.
 | topics and their keywords | `scraper/taxonomy.py` |
 | the cartoon avatar, the icon | `tools/make_avatar.py`, `tools/make_art.py` |
 | the one-liners in the speech bubble | `QUIPS` in `docs/scene.js` |
+| the toy experiments | `docs/lab.js` |
 
 ## Run it locally
 

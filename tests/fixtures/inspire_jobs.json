@@ -75,6 +75,26 @@
      ],
      "description": "Photons and atoms."
     }
+   },
+   {
+    "created": "2026-12-19T10:00:00",
+    "metadata": {
+     "position": "Postdoc in stellar spectroscopy for large surveys",
+     "control_number": 5,
+     "ranks": [
+      "POSTDOC"
+     ],
+     "regions": [
+      "Europe"
+     ],
+     "deadline_date": "2027-02-20",
+     "institutions": [
+      {
+       "value": "Lund U."
+      }
+     ],
+     "description": "Stellar abundances from spectroscopic surveys with deep learning."
+    }
    }
   ]
  }

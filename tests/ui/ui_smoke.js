@@ -13,7 +13,7 @@ const w = dom.window, d = w.document;
 const RealDate = w.Date, T0 = RealDate.parse("2026-12-26T09:00:00");
 w.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(T0); } static now() { return T0; } };
 w.fetch = async (url) => ({ ok: true, json: async () => JSON.parse(JSON.stringify(/news\.json/.test(url) ? news : data)) });
-for (const f of ["score.js", "scene.js", "research.js", "app.js"]) w.eval(read(f));
+for (const f of ["score.js", "scene.js", "lab.js", "research.js", "app.js"]) w.eval(read(f));
 const $ = (s) => d.querySelector(s), $$ = (s) => [...d.querySelectorAll(s)], tick = (n = 30) => new Promise((r) => setTimeout(r, n));
 const ok = (c, m) => { if (c) console.log("  ok  " + m); else errors.push("FAIL: " + m); };
 const click = async (el) => { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await tick(); };
@@ -27,10 +27,14 @@ const tab = (t) => click($(`.tabs [data-tab="${t}"]`)), cards = () => $$("#list 
   const q0 = $("#quip").textContent; await click($("#portrait")); ok(q0 && $("#quip").textContent !== q0, "tapping the avatar changes the line");
   const n0 = cards().length;
   ok(n0 >= 5 && cards().every((c) => job(c).kind === "postdoc"), `Postdoc tab (${n0} cards)`);
-  ok(/memory/i.test(cards()[0].textContent) && /Why \d+/.test(cards()[0].textContent), "a quantum-memory postdoc leads, with its reasons");
+  const sides = () => cards().map((c) => (c.classList.contains("stars") ? "stars" : c.classList.contains("quantum") ? "quantum" : "both")).join(" ");
+  ok(/^stars quantum stars quantum/.test(sides()) && /Why \d+/.test(cards()[0].textContent), "stars and quantum take turns at the top, with reasons");
+  ok($$("#halves .half").length === 2 && $$("#halves .nums button").length === 10 && /Avirup/.test(d.title), "two equal halves in the header, and only his name");
+  await click($('#side [data-sideto="stars"]')); ok(cards().length > 0 && !/quantum/.test(sides()), "the switch shows the stars half");
+  await click($('#side [data-sideto="quantum"]')); ok(cards().length > 0 && !/stars/.test(sides()), "and the quantum half"); await click($('#side [data-sideto="all"]'));
   ok($$("#extra .fcard").length === data.programmes.filter((x) => x.kind === "fellowship").length, "postdoc fellowships sit under the adverts");
   await click($('#discs [data-preset="core"]'));
-  ok(cards().length > 0 && cards().length < n0 && cards().every((c) => job(c).topics.some((t) => /qmem\.memory|qmem\.eit|atoms\.rydberg/.test(t))), "quick pick filters to memory and Rydberg");
+  ok(cards().length > 0 && cards().length <= n0 && cards().every((c) => job(c).topics.some((t) => /^(qmem\.(memory|eit)|atoms\.|qopt\.optics|astroml\.ml|astro\.stellar|ml\.sci)/.test(t))), "quick pick keeps what is closest to his work");
   await click($('#filters [data-act="reset"]'));
   await type($("#q"), "rydberg stuttgart"); ok(cards().length === 1, "search works"); await type($("#q"), "");
   await change($("#sort"), "deadline"); const dl = cards().map((c) => job(c).deadline).filter(Boolean); ok(dl.join() === [...dl].sort().join(), "deadline sort is in order"); await change($("#sort"), "match");
@@ -47,7 +51,7 @@ const tab = (t) => click($(`.tabs [data-tab="${t}"]`)), cards = () => $$("#list 
   ok(Object.keys(JSON.parse(w.localStorage.getItem("po.saved"))).length === 1, "and stores it");
   await click($('#rkinds [data-rkind="all"]'));
 
-  await change($("#profile"), "astro-ml"); await tab("ai"); ok(cards().length >= 1 && cards().every((c) => job(c).topics.some((t) => /^(astroml|astro|ml)\./.test(t))), "AI and stars tab"); await change($("#profile"), "quantum");
+  await change($("#profile"), "astro-ml"); await tab("postdocs"); ok(/^stars/.test(sides()), "ranking for stars first"); await change($("#profile"), "balanced");
   await tab("events"); ok($$("#events .event").length >= 8, `events timeline (${$$("#events .event").length})`);
   await tab("short"); const shorts = data.programmes.filter((x) => x.kind === "short").length;
   ok(!$("#view-short").hidden && $$("#short .fcard").length === shorts && $$("#short .job").length >= 1, `short projects (${shorts} routes, ${$$("#short .job").length} live adverts)`);
@@ -62,6 +66,13 @@ const tab = (t) => click($(`.tabs [data-tab="${t}"]`)), cards = () => $$("#list 
   await tab("sources"); ok($$("#sources tbody tr").length >= data.health.length, "sources table");
   await tab("postdocs"); const sc = () => w.Polariton.state.jobs.filter((j) => j.region === "europe")[0]._s, before = sc();
   await click($("#tune-btn")); await type($('[data-tune="regions.europe"]'), "-60"); ok(sc() < before, `tuning lowers Europe (${before} to ${sc()})`); await click($("#tune-reset")); await tick(120); ok(sc() === before, "reset puts it back");
+  const L = w.Lab, dip = (T, m, nm) => { const f = L.spectrum(T, m), i = Math.round(((nm - 380) / 340) * 149); return f[i] / f[i + 5]; };
+  ok(dip(9500, 0, 656.3) < dip(5000, 0, 656.3) && dip(4800, 0, 517.5) < dip(4800, -1.8, 517.5), "hydrogen lines deepen in hot stars, metal lines with more metals");
+  $("#st").value = 5760; $("#sm").value = 0; $("#sn").value = 5; L.observe(); const tight = L.star.sum.sT; $("#sn").value = 40; L.observe();
+  ok(Math.abs(L.star.post.reduce((a, b) => a + b, 0) - 1) < 1e-9 && L.star.sum.sT > tight, `more noise, wider answer (${Math.round(tight)} K to ${Math.round(L.star.sum.sT)} K)`);
+  let hit = 0; for (let k = 0; k < 120; k++) { $("#sn").value = 20; L.star.eps = null; L.observe(); if (Math.abs(L.star.sum.T - L.star.T) < 2 * L.star.sum.sT) hit++; } ok(hit >= 104, `error bars are honest: ${hit} of 120 stars within two of them`);
+  await click($('[data-exp="qram"]')); ok(!$('[data-bench="qram"]').hidden && $('[data-bench="star"]').hidden && L.chosen().length === 2, "the quantum memory bench asks two cells at once");
+  await click($("#askall")); ok(L.chosen().length === 8, "or all eight");
   ok(w.Scene.mix(0, 0.5).light === 0 && w.Scene.mix(1, 0.1).light > w.Scene.mix(1, 0.9).light && w.Scene.mix(1, 0.5).light > w.Scene.mix(0.2, 0.5).light, "the polariton is more light with a stronger control field and thinner cloud");
   console.log(errors.length ? "\n" + errors.join("\n") : "\nAll checks passed, no script errors."); process.exit(errors.length ? 1 : 0);
 })();

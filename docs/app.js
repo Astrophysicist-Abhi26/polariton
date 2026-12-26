@@ -22,7 +22,7 @@
   function date(s) { if (!s) return null; const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return y ? new Date(y, (m || 1) - 1, d || 1) : null; }
   const daysUntil = (s) => { const d = date(s); return d ? Math.round((d - midnight()) / DAY) : null; };
   const fmt = (s, o) => { const d = date(s); return d ? d.toLocaleDateString("en-GB", o || { day: "numeric", month: "short", year: "numeric" }) : ""; };
-  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const plural = (n, w, many) => `${n} ${n === 1 ? w : many || w + "s"}`;
   const left = (d) => (d === 0 ? "today" : d === 1 ? "tomorrow" : `${d} days left`);
   function ago(s) { const n = -daysUntil(s); return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 45 ? `${n} days ago` : `${Math.round(n / 30)} months ago`; }
   const flag = (cc) => (/^[A-Z]{2}$/.test(cc || "") ? String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : "");
@@ -42,17 +42,30 @@
   const BLANK = { kind: [], sector: [], work: [], region: [], field: [], sub: [], country: "", deadline: "any", min: 0, now: false, short: false, novisa: false, noexam: false, fresh: false, hidden: false };
   const S = { data: null, jobs: [], events: [], byId: new Map(), ctx: null, profiles: {}, pid: null, prof: null, f: copy(BLANK), q: "", sort: "match", tab: "postdocs", shown: 30,
     tracker: store.get("tracker", {}), hidden: new Set(store.get("hidden", [])), prev: store.get("lastVisit", null), open: new Set(), term: 0, place: 0, preset: null,
-    ef: { type: "all", where: "all", mine: false, abs: false }, eq: "", esort: "date" };
-  const AI = (j) => (j.topics || []).some((t) => /^(astroml|astro|ml)\./.test(t));
+    side: "all", ef: { type: "all", where: "all", mine: false, abs: false }, eq: "", esort: "date" };
+  /* The two halves of his work. A posting belongs to the half of its strongest topic; plain machine learning counts for the stars, plain physics for both. */
+  const SIDES = [["stars", "Stars & AI", "Stellar spectra, Bayesian networks, machine learning"], ["quantum", "Quantum light & matter", "Quantum memory, Rydberg atoms, polaritons, QRAM"]];
+  const FIELD_SIDE = { astroml: "stars", astro: "stars", qmem: "quantum", atoms: "quantum", qopt: "quantum", qinfo: "quantum" };
+  const sideOf = (j) => j._side || (j._side = ((T) => FIELD_SIDE[T.find((f) => FIELD_SIDE[f])] || (T.includes("ml") ? "stars" : "both"))((j.topics || []).map((t) => t.split(".")[0])));
+  const onSide = (x) => S.side === "all" || x === S.side || x === "both";
+  const personSide = (p) => (/^(spectra|bayes|surveys)$/.test(p.group) ? "stars" : "quantum");
+  /* One from each half in turn, each half best first, so neither pushes the other down the page. */
+  function turns(list, side = sideOf) {
+    const a = list.filter((x) => side(x) === "stars"), b = list.filter((x) => side(x) === "quantum"), c = list.filter((x) => side(x) === "both"), out = [];
+    for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) out.push(a[i]); if (b[i]) out.push(b[i]); }
+    return out.concat(c);
+  }
+  const equal = () => S.side === "all" && S.data && S.pid === S.data.profiles.default;
   const TABS = {
-    postdocs: { head: "Postdoc positions", sub: "Live adverts near your work. Nearly all ask for a finished PhD by the start date: apply to those that start when you will be done, and use the rest to learn which groups are hiring.", test: (j) => j.kind === "postdoc" },
-    ai: { head: "AI and the stars", sub: "Openings and meetings in astrophysics and machine learning: your PhD side.", test: AI },
+    postdocs: { head: "Postdoc positions", sub: "Nearly all ask for a finished PhD by the start date: apply to those that start when you will be done, and use the rest to learn which groups are hiring.", test: (j) => j.kind === "postdoc" },
   };
   const LIST = new Set(Object.keys(TABS));
 
   function readURL() {
     const u = new URLSearchParams(location.search);
-    S.pid = u.get("p"); S.q = u.get("q") || ""; S.sort = u.get("sort") || "match"; S.tab = u.get("tab") || "postdocs";
+    S.pid = u.get("p"); S.q = u.get("q") || ""; S.sort = u.get("sort") || "match"; S.tab = u.get("tab") || "postdocs"; S.side = u.get("side") || "all";
+    if (S.tab === "ai") { S.tab = "postdocs"; S.side = "stars"; }                       // an address from before the two halves were joined
+    if (!/^(all|stars|quantum)$/.test(S.side)) S.side = "all";
     for (const k of ARR) S.f[k] = (u.get(k) || "").split(",").filter(Boolean);
     for (const k of BOOL) S.f[k] = u.get(k) === "1";
     S.f.country = u.get("country") || ""; S.f.deadline = u.get("deadline") || "any"; S.f.min = +u.get("min") || 0;
@@ -61,6 +74,7 @@
     const u = new URLSearchParams();
     if (S.data && S.pid !== S.data.profiles.default) u.set("p", S.pid);
     if (S.tab !== "postdocs") u.set("tab", S.tab);
+    if (S.side !== "all") u.set("side", S.side);
     if (S.q) u.set("q", S.q);
     if (S.sort !== "match") u.set("sort", S.sort);
     for (const k of ARR) if (S.f[k].length) u.set(k, S.f[k].join(","));
@@ -92,7 +106,8 @@
   const open = (j) => { const d = daysUntil(j.deadline); return d === null || d >= 0; };
   const hay = (j) => j._h || (j._h = [j.title, j.org, j.location, j.summary, j.speaker, L().countries[j.country], L().kinds[j.kind], ...(j.topics || []).map(topicLabel)].join(" ").toLowerCase());
   const matches = (j, q) => q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay(j).includes(w));
-  function passes(j, skip, f = S.f, q = S.q, tab = S.tab) {
+  function passes(j, skip, f = S.f, q = S.q, tab = S.tab, side = S.side) {
+    if (side !== "all" && sideOf(j) !== side && sideOf(j) !== "both") return false;
     if (LIST.has(tab) && !TABS[tab].test(j)) return false;
     if (!f.hidden && S.hidden.has(j.id)) return false;
     if (!open(j)) return false;
@@ -119,7 +134,7 @@
     org: (a, b) => String(a.org || "~").localeCompare(String(b.org || "~")) || b._s - a._s,
   };
   function counts(skip, vals) { const c = {}; for (const j of S.jobs) if (passes(j, skip)) for (const v of vals(j)) c[v] = (c[v] || 0) + 1; return c; }
-  const countIn = (tab, f) => S.jobs.filter((j) => passes(j, null, { ...copy(BLANK), ...f }, "", tab)).length;
+  const countIn = (tab, f, side) => S.jobs.filter((j) => passes(j, null, { ...copy(BLANK), ...f }, "", tab, side || S.side)).length;
 
   // ── header and hero ─────────────────────────────────────────────────────
   function applyTheme(m) {
@@ -129,14 +144,14 @@
   const first = () => (S.data.site || {}).first_name || "Avirup";
   const progs = (k) => (S.data.programmes || []).filter((p) => p.kind === k);
   const nextWindow = (p) => (p.windows || []).filter((w) => daysUntil(w.deadline) >= 0).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
-  const CORE = ["qmem.memory", "qmem.eit", "atoms.rydberg"];
+  const CLOSE = { stars: ["astroml.ml", "astro.stellar", "ml.sci"], quantum: ["qmem.memory", "qmem.eit", "atoms.rydberg", "atoms.neutral", "qopt.optics"] };
   const PRESETS = [
-    { id: "core", label: "Postdocs on quantum memory and Rydberg", tab: "postdocs", f: { sub: CORE } },
-    { id: "light", label: "Postdocs in quantum optics", tab: "postdocs", f: { field: ["qopt"] } },
+    { id: "core", label: "Closest to your work", tab: "postdocs", f: { sub: [...CLOSE.stars, ...CLOSE.quantum] } },
     { id: "soon", label: "Closing in 2 weeks", tab: "postdocs", f: { deadline: "14" } },
-    { id: "eu", label: "Postdocs in Europe", tab: "postdocs", f: { region: ["europe"] } },
-    { id: "in", label: "Postdocs in India", tab: "postdocs", f: { region: ["india"] } },
-    { id: "astro", label: "AI for astronomy", tab: "ai", f: {} },
+    { id: "eu", label: "Europe", tab: "postdocs", f: { region: ["europe"] } },
+    { id: "in", label: "India", tab: "postdocs", f: { region: ["india"] } },
+    { id: "ap", label: "Asia–Pacific", tab: "postdocs", f: { region: ["asia-pacific"] } },
+    { id: "na", label: "North America", tab: "postdocs", f: { region: ["north-america"] } },
     { id: "new", label: "New since last visit", tab: "postdocs", f: { fresh: true } },
   ];
   const folk = () => S.data.people || [];
@@ -147,17 +162,18 @@
     sel.title = S.profiles[S.pid].blurb || "";
     const h = new Date().getHours();
     $("#hello").textContent = `${h < 5 ? "Still in the lab" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}, ${first()}${h < 5 ? "?" : "!"}`;
-    const pd = countIn("postdocs", {}), se = countIn("postdocs", { sub: CORE }), np = folk().length, ns = progs("short").length;
-    const nr = window.Research ? Research.newCount() : 0, wr = window.Research ? Research.weekCount() : 0;
-    const ev = S.events.filter((e) => e.kind !== "talk").length, abs = S.events.filter((e) => daysUntil(e.deadline) >= 0 && e.deadline).length, fresh = [...S.jobs, ...S.events].filter(isNew).length;
-    $("#today").textContent = `${plural(pd, "postdoc advert")} ${pd === 1 ? "is" : "are"} open, ${se} of them on quantum memory or Rydberg atoms. ` +
-      `There ${np === 1 ? "is 1 person" : `are ${np} people`} to write to, ${plural(ns, "route")} to a short project or visit, and ${plural(ev, "meeting")} coming up` +
-      `${abs ? `, ${abs} with a deadline still open` : ""}.` + (fresh ? ` ${fresh} ${fresh === 1 ? "is" : "are"} new since your last visit.` : "") +
-      (nr ? ` In your fields, ${nr} new ${nr === 1 ? "paper or story" : "papers and stories"} to look at.` : wr ? ` In your fields, ${wr} ${wr === 1 ? "paper or story" : "papers and stories"} from the last week.` : "");
-    const jump = (tab, label, n) => (n ? `<button class="disc" data-go="${tab}">${label} <small>${n}</small></button>` : "");
-    $("#discs").innerHTML = jump("people", "People to write to", np) + jump("short", "Short projects", ns) +
-      PRESETS.map((p) => [p, countIn(p.tab, p.f)]).filter(([, n]) => n).map(([p, n]) => `<button class="disc" data-preset="${p.id}" aria-pressed="${S.preset === p.id}">${esc(p.label)} <small>${n}</small></button>`).join("") +
-      (wr ? `<button class="disc" data-go="research">Latest research <small>${nr ? nr + " new" : wr + " this week"}</small></button>` : "");
+    const on = (side) => (x) => x === side || x === "both", soonest = S.events.filter((e) => e.kind !== "talk" && (e.end || e.start) >= isoOf(midnight()));
+    const nr = window.Research ? Research.newCount() : 0, abs = soonest.filter((e) => e.deadline && open(e)).length, fresh = [...S.jobs, ...S.events].filter(isNew).length;
+    const pd = countIn("postdocs", {}, "all");
+    $("#today").textContent = `${plural(pd, "postdoc advert")} ${pd === 1 ? "is" : "are"} open, from both halves of your work: the stars you read with neural networks, and the light you store in atoms. ` +
+      `${plural(folk().length, "person", "people")} to write to, ${plural(progs("short").length, "route")} to a short project, ${plural(soonest.length, "meeting")} ahead${abs ? `, ${abs} with a deadline still open` : ""}.` +
+      (fresh ? ` ${fresh} new since your last visit.` : "") + (nr ? ` ${nr} new papers and stories.` : "");
+    $("#halves").innerHTML = SIDES.map(([k, name, what]) => {
+      const row = [["postdocs", countIn("postdocs", {}, k), "postdocs"], ["people", folk().filter((p) => personSide(p) === k).length, "people"], ["short", progs("short").filter((p) => on(k)(p.side)).length, "stays"],
+        ["research", window.Research ? Research.sideCount(k) : 0, "papers"], ["events", soonest.filter((e) => on(k)(sideOf(e))).length, "meetings"]];
+      return `<section class="half ${k}"><h2>${name}</h2><p>${what}</p><div class="nums">${row.map(([t, n, l]) => `<button data-go="${t}" data-side="${k}"><b>${n}</b><small>${l}</small></button>`).join("")}</div></section>`;
+    }).join("");
+    $("#discs").innerHTML = PRESETS.map((p) => [p, countIn(p.tab, p.f, "all")]).filter(([, n]) => n).map(([p, n]) => `<button class="disc" data-preset="${p.id}" aria-pressed="${S.preset === p.id}">${esc(p.label)} <small>${n}</small></button>`).join("");
     const gen = d.generated ? new Date(d.generated) : null, ok = (d.health || []).filter((x) => x.status === "ok" || x.status === "low").length;
     $("#status").innerHTML = d.sample ? '<span class="banner">Sample data for testing.</span>' : d.snapshot
       ? `<span class="banner">Checked by hand on ${esc(fmt(d.snapshot))}.</span> The live job boards join after the first morning run.`
@@ -186,12 +202,13 @@
   }
   function renderNext() {
     const seen = new Set(), items = [
-      ...(S.data.programmes || []).map((p) => [p, nextWindow(p)]).filter(([, w]) => w).map(([p, w]) => ({ t: p.name, u: p.url, d: w.deadline, s: p.kind === "short" ? 96 : 88, w: p.funder })),
-      ...S.jobs.filter((j) => j.deadline && open(j) && !S.hidden.has(j.id)).map((j) => ({ t: j.title, u: j.url, d: j.deadline, s: j._s, w: `${L().kinds[j.kind]}${j.org ? ", " + j.org : ""}` })),
-      ...S.events.filter((e) => e.deadline && open(e)).map((e) => ({ t: e.title, u: e.url, d: e.deadline, s: e._s + 3, w: `${e.deadline_label || "Deadline"}, event on ${fmt(e.start, { day: "numeric", month: "short" })}` })),
+      ...(S.data.programmes || []).map((p) => [p, nextWindow(p)]).filter(([, w]) => w).map(([p, w]) => ({ t: p.name, u: p.url, d: w.deadline, s: p.kind === "short" ? 96 : 88, w: p.funder, side: p.side || "both" })),
+      ...S.jobs.filter((j) => j.deadline && open(j) && !S.hidden.has(j.id)).map((j) => ({ t: j.title, u: j.url, d: j.deadline, s: j._s, w: `${L().kinds[j.kind]}${j.org ? ", " + j.org : ""}`, side: sideOf(j) })),
+      ...S.events.filter((e) => e.deadline && open(e)).map((e) => ({ t: e.title, u: e.url, d: e.deadline, s: e._s + 3, w: `${e.deadline_label || "Deadline"}, event on ${fmt(e.start, { day: "numeric", month: "short" })}`, side: sideOf(e) })),
     ].filter((x) => daysUntil(x.d) <= 45 && !seen.has(x.u) && seen.add(x.u));
-    const top = items.sort((a, b) => b.s - a.s).slice(0, 8).sort((a, b) => a.d.localeCompare(b.d));
-    $("#next").innerHTML = top.map((x) => { const n = daysUntil(x.d); return `<a class="due-card${n <= 7 ? " hot" : ""}" href="${href(x.u)}" target="_blank" rel="noopener"><span class="n">${n}<small>${n === 1 ? "day" : "days"}</small></span><b>${esc(x.t)}</b><span class="what">${esc(x.w)}</span></a>`; }).join("");
+    const best = items.sort((a, b) => b.s - a.s), take = (k, n) => best.filter((x) => x.side === k).slice(0, n), both = take("both", 2);
+    const top = [...both, ...take("stars", 3), ...take("quantum", 3)].sort((a, b) => a.d.localeCompare(b.d));
+    $("#next").innerHTML = top.map((x) => { const n = daysUntil(x.d); return `<a class="due-card ${x.side}${n <= 7 ? " hot" : ""}" href="${href(x.u)}" target="_blank" rel="noopener"><span class="n">${n}<small>${n === 1 ? "day" : "days"}</small></span><b>${esc(x.t)}</b><span class="what">${esc(x.w)}</span></a>`; }).join("");
     $(".next").hidden = !top.length;
   }
 
@@ -242,7 +259,7 @@
     if (isNew(j)) B.push('<span class="b new">New</span>');
     if (j.carried) B.push('<span class="b warn">Source down today, last known</span>');
     const dl = j.deadline ? `<span class="dl ${d <= 7 ? "urgent" : d <= 21 ? "soon" : ""}">Closes ${esc(fmt(j.deadline))}, ${left(d)}</span>` : '<span class="dl none">No deadline given</span>';
-    return `<article class="job${S.hidden.has(j.id) ? " dim" : ""}" data-id="${esc(j.id)}">${ring(j)}
+    return `<article class="job ${sideOf(j)}${S.hidden.has(j.id) ? " dim" : ""}" data-id="${esc(j.id)}">${ring(j)}
       <div><h3><a href="${href(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></h3>
         <p class="meta">${j.org ? `<span class="org">${esc(j.org)}</span>` : ""}${place(j) ? `<span>${esc(place(j))}</span>` : ""}</p>
         <p class="badges">${B.join("")}${chips(j)}</p>
@@ -253,14 +270,14 @@
         <button class="btn ghost" data-act="hide">${S.hidden.has(j.id) ? "Unhide" : "Hide"}</button></div></article>`;
   }
   function renderList() {
-    const T = TABS[S.tab], all = S.jobs.filter((j) => T.test(j) && open(j)).length, list = S.jobs.filter((j) => passes(j)).sort(SORTS[S.sort] || SORTS.match);
-    $("#listhead").textContent = T.head; $("#listsub").textContent = T.sub;
+    const T = TABS[S.tab], all = S.jobs.filter((j) => T.test(j) && open(j) && onSide(sideOf(j))).length, sorted = S.jobs.filter((j) => passes(j)).sort(SORTS[S.sort] || SORTS.match);
+    const list = S.sort === "match" && equal() ? turns(sorted) : sorted;
+    $("#listhead").textContent = T.head; $("#listsub").textContent = (S.sort === "match" && equal() ? "Best matches first, with stars and quantum taking turns. " : "") + T.sub;
     $("#count").textContent = `${list.length === all ? plural(all, "opening") : `${list.length} of ${plural(all, "opening")}`}${S.q ? ` matching “${S.q}”` : ""}`;
     $("#list").innerHTML = list.length ? list.slice(0, S.shown).map(card).join("") : `<p class="empty">${all ? "Nothing matches. Remove a filter or shorten the search." : "Nothing live here today. Polariton looks again tomorrow morning."}</p>`;
     $("#more").hidden = list.length <= S.shown; $("#more").textContent = `Show more (${list.length - S.shown})`;
     const ex = (S.tab === "postdocs" ? [["Postdoc fellowships to plan for", "You apply together with a host. Talk to the host well before the call closes.", progs("fellowship")]] : []).filter((x) => x[2].length);
-    $("#extra").innerHTML = ex.map((x) => `<h2>${x[0]}</h2><p class="muted">${x[1]}</p><div class="fgrid">${x[2].slice().sort(byWindow).map(prog).join("")}</div>`).join("") +
-      (S.tab === "ai" ? "<h2>Meetings in astronomy and AI</h2>" + (S.events.filter((e) => AI(e) && e.kind !== "talk" && (e.end || e.start) >= isoOf(midnight())).sort((a, b) => a.start.localeCompare(b.start)).map(eventCard).join("") || '<p class="empty">None listed today.</p>') : "");
+    $("#extra").innerHTML = ex.map((x) => `<h2>${x[0]}</h2><p class="muted">${x[1]}</p><div class="fgrid">${x[2].filter((p) => onSide(p.side)).sort(byWindow).map(prog).join("")}</div>`).join("");
   }
   const byWindow = (a, b) => ((nextWindow(a) || {}).deadline || "9999").localeCompare((nextWindow(b) || {}).deadline || "9999");
   function update() { S.shown = 30; writeURL(); renderFilters(); renderList(); $$("#discs .disc").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === S.preset))); }
@@ -277,16 +294,16 @@
     if (isNew(e)) B.push('<span class="b new">New</span>');
     const lab = e.deadline_label || "Deadline";
     const dl = e.deadline ? (d >= 0 ? `<span class="dl ${d <= 7 ? "urgent" : d <= 21 ? "soon" : ""}">${esc(lab)}: ${esc(fmt(e.deadline))}, ${left(d)}</span>` : `<span class="dl past">${esc(lab)} passed on ${esc(fmt(e.deadline))}</span>`) : '<span class="dl none">Check the page for deadlines</span>';
-    return `<article class="event${e.pinned ? " pick" : ""}" data-id="${esc(e.id)}"><div class="day">${span(e)}</div>
+    return `<article class="event ${sideOf(e)}${e.pinned ? " pick" : ""}" data-id="${esc(e.id)}"><div class="day">${span(e)}</div>
       <div><h3><a href="${href(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></h3>
         <p class="meta">${place(e) ? `<span>${esc(place(e))}</span>` : ""}<span>match ${e._s}</span></p><p class="badges">${B.join("")}${chips(e)}</p>
         ${e.why ? `<p class="why-line">${esc(e.why)}</p>` : e.summary && e.summary.length > 90 ? `<p class="summary">${esc(e.summary)}</p>` : ""}
         <p class="dates">${dl}<span>${e.checked ? `dates checked ${esc(fmt(e.checked))}` : `via ${esc((e.sources || []).join(", "))}`}</span></p>${reasons(e)}</div>
       <div class="actions"><button class="btn ghost${t ? " on" : ""}" data-act="track">${t ? "★ Tracked" : "☆ Track"}</button></div></article>`;
   }
-  const HIS = (e) => (e.topics || []).some((t) => /^(qmem|atoms|qopt)\./.test(t));
+  const HIS = (e) => (e.topics || []).some((t) => CLOSE.stars.includes(t) || CLOSE.quantum.includes(t));
   function eventList(f = S.ef) {
-    return S.events.filter((e) => (e.end || e.start) >= isoOf(midnight()) && !S.hidden.has(e.id) &&
+    return S.events.filter((e) => (e.end || e.start) >= isoOf(midnight()) && !S.hidden.has(e.id) && onSide(sideOf(e)) &&
       (f.type === "all" ? e.kind !== "talk" : e.kind === f.type) && (f.where === "all" || (f.where === "remote" ? e.online || e.region === "remote" : e.region === f.where)) &&
       (!f.mine || HIS(e)) && (!f.abs || (e.deadline && open(e))) && (!S.eq || matches(e, S.eq)));
   }
@@ -294,14 +311,14 @@
     const f = S.ef, n = (o) => eventList({ ...f, ...o }).length, btn = (k, v, t) => { const c = n({ [k]: v }); return c || f[k] === v ? `<button data-ek="${k}" data-ev="${v}" aria-pressed="${f[k] === v}">${t} <small>${c}</small></button>` : ""; };
     $("#echips").innerHTML = btn("type", "all", "All meetings") + ["conference", "workshop", "school", "programme"].map((k) => btn("type", k, { conference: "Conferences", workshop: "Workshops", school: "Schools", programme: "Long programmes" }[k])).join("") + btn("type", "talk", "Seminars and talks");
     $("#echips").innerHTML += `<span style="flex-basis:100%"></span>` + btn("where", "all", "Anywhere") + btn("where", "india", "India") + btn("where", "remote", "Online") + btn("where", "europe", "Europe") + btn("where", "north-america", "North America") + btn("where", "asia-pacific", "Asia–Pacific") +
-      `<button data-ek="mine" aria-pressed="${f.mine}">Memory, atoms and light only <small>${n({ mine: true })}</small></button><button data-ek="abs" aria-pressed="${f.abs}">Deadline still open <small>${n({ abs: true })}</small></button>`;
+      `<button data-ek="mine" aria-pressed="${f.mine}">Closest to your work <small>${n({ mine: true })}</small></button><button data-ek="abs" aria-pressed="${f.abs}">Deadline still open <small>${n({ abs: true })}</small></button>`;
     const list = eventList();
     $("#ecount").textContent = plural(list.length, "event");
     let html = "";
     if (S.esort === "date") {
       let m = "";
       for (const e of list.sort((a, b) => a.start.localeCompare(b.start))) { const k = fmt(e.start < isoOf(midnight()) ? isoOf(midnight()) : e.start, { month: "long", year: "numeric" }); if (k !== m) { html += `<h3 class="month">${esc(k)}</h3>`; m = k; } html += eventCard(e); }
-    } else html = list.sort(S.esort === "match" ? (a, b) => b._s - a._s || a.start.localeCompare(b.start) : (a, b) => (open(b) && b.deadline ? 1 : 0) - (open(a) && a.deadline ? 1 : 0) || byDeadline(a, b)).map(eventCard).join("");
+    } else html = (S.esort === "match" && equal() ? turns : (x) => x)(list.sort(S.esort === "match" ? (a, b) => b._s - a._s || a.start.localeCompare(b.start) : (a, b) => (open(b) && b.deadline ? 1 : 0) - (open(a) && a.deadline ? 1 : 0) || byDeadline(a, b))).map(eventCard).join("");
     $("#events").innerHTML = html || '<p class="empty">No events match. Try “All meetings” and “Anywhere”.</p>';
   }
 
@@ -311,32 +328,34 @@
     const w = nextWindow(p), t = S.tracker["p-" + p.id];
     const win = w ? `<p class="window open">${esc(w.label)}: ${daysUntil(w.opens) > 0 ? `opens ${esc(fmt(w.opens))}, closes` : "closes"} ${esc(fmt(w.deadline))}, ${left(daysUntil(w.deadline))} <small class="muted">(checked ${esc(fmt(w.checked))})</small></p>`
       : `<p class="window muted">${(p.windows || []).length ? "Last known deadline has passed. " : ""}Dates are on the official page${p.verified ? "." : ". Details not checked yet."}</p>`;
-    return `<article class="fcard" data-pid="${esc(p.id)}"><h3><a href="${href(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a></h3><p class="muted">${esc(p.funder)}, ${esc(REGION[p.region] || p.region)}</p>
-      <p class="badges">${p.length ? `<span class="b">${esc(p.length)}</span>` : ""}${p.final ? '<span class="b go">Final-year students can apply</span>' : ""}</p>${win}<p>${esc(p.who)}</p><p><b>For ${esc(first())}:</b> ${esc(p.fit)}</p>
+    return `<article class="fcard ${esc(p.side || "both")}" data-pid="${esc(p.id)}"><h3><a href="${href(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a></h3><p class="muted">${esc(p.funder)}, ${esc(REGION[p.region] || p.region)}</p>
+      <p class="badges">${p.side === "stars" || p.side === "quantum" ? `<span class="b half-b">${esc(SIDES.find((x) => x[0] === p.side)[1])}</span>` : '<span class="b">Either half</span>'}${p.length ? `<span class="b">${esc(p.length)}</span>` : ""}${p.final ? '<span class="b go">Final-year students can apply</span>' : ""}</p>${win}<p>${esc(p.who)}</p><p><b>For ${esc(first())}:</b> ${esc(p.fit)}</p>
       <button class="btn ghost${t ? " on" : ""}" data-act="track-p">${t ? "★ Tracked" : "☆ Track"}</button></article>`;
   }
   function renderShort() {
-    const ads = S.jobs.filter((j) => (j.kind === "internship" || j.kind === "fellowship") && open(j) && !S.hidden.has(j.id)).sort(SORTS.match);
-    $("#short").innerHTML = `<h2>Short projects and visits</h2><p class="muted">A few months on a real problem with another group, during your PhD. Those with a date come first. Agree it with your supervisor before you apply.</p>
-      <div class="fgrid">${progs("short").slice().sort(byWindow).map(prog).join("")}</div>
-      <h2>Live adverts: visits, internships and fellowships</h2>${ads.length ? ads.slice(0, 40).map(card).join("") : '<p class="empty">None live today. The boards are read again tomorrow morning.</p>'}`;
+    const ads = S.jobs.filter((j) => (j.kind === "internship" || j.kind === "fellowship") && open(j) && !S.hidden.has(j.id) && onSide(sideOf(j))).sort(SORTS.match);
+    $("#short").innerHTML = `<h2>Short projects and visits</h2><p class="muted">A few months on a real problem with another group, during your PhD. Those with a date come first; the coloured edge shows which half of your work each one serves. Agree it with your supervisor before you apply.</p>
+      <div class="fgrid">${progs("short").filter((p) => onSide(p.side)).sort(byWindow).map(prog).join("")}</div>
+      <h2>Live adverts: visits, internships and fellowships</h2>${ads.length ? (equal() ? turns(ads) : ads).slice(0, 40).map(card).join("") : '<p class="empty">None live today. The boards are read again tomorrow morning.</p>'}`;
   }
-  const GROUPS = [["theory", "Rydberg photons and gates: theory"], ["labs", "Rydberg quantum optics: experiments"], ["memory", "Quantum memory and EIT"], ["qram", "Quantum random access memory"], ["stars", "Machine learning for stars"]];
+  const GROUPS = [["spectra", "Neural networks that read stellar spectra"], ["bayes", "Honest uncertainties: Bayesian and generative networks for stars"], ["surveys", "Stellar spectroscopy, star quakes and cool stars"],
+    ["memory", "Quantum memory and EIT"], ["qram", "Quantum random access memory"], ["theory", "Rydberg photons and gates: theory"], ["labs", "Rydberg quantum optics: experiments"]];
   function person(p) {
     const t = S.tracker["w-" + p.id], where = [p.city, L().countries[p.country] || p.country].filter(Boolean).join(", ");
-    return `<article class="fcard person" data-wid="${esc(p.id)}"><h3><a href="${href(p.page)}" target="_blank" rel="noopener">${esc(p.name)}</a></h3>
+    return `<article class="fcard person ${personSide(p)}" data-wid="${esc(p.id)}"><h3><a href="${href(p.page)}" target="_blank" rel="noopener">${esc(p.name)}</a></h3>
       <p class="muted">${esc(p.role)}, ${esc(p.institute)}. ${flag(p.country)} ${esc(where)}</p>${p.start ? '<p class="badges"><span class="b go">Write to first</span></p>' : ""}
       <p>${esc(p.why)}</p><p><b>You could:</b> ${esc(p.idea)}</p>
       ${p.paper ? `<p class="read">Read first: <a href="${href(p.paper.url)}" target="_blank" rel="noopener">${esc(p.paper.title)}</a> (${esc(p.paper.year)})</p>` : ""}
       <div class="row"><a class="btn ghost" href="${href(p.page)}" target="_blank" rel="noopener">Their page</a><button class="btn ghost${t ? " on" : ""}" data-act="track-w">${t ? "★ Tracked" : "☆ Track"}</button></div></article>`;
   }
   function renderPeople() {
-    const first5 = folk().filter((p) => p.start);
-    const groups = GROUPS.map(([k, h]) => [h, folk().filter((p) => p.group === k)]).filter(([, l]) => l.length);
+    const names = (k) => folk().filter((p) => p.start && personSide(p) === k).map((p) => esc(p.name)).join(", ");
+    const groups = (k) => GROUPS.map(([g, h]) => [h, folk().filter((p) => p.group === g && personSide(p) === k)]).filter(([, l]) => l.length);
     const letters = (S.data.templates || []).map((t) => `<article class="panel tpl"><h3>${esc(t.name)}</h3><p class="muted">Subject: ${esc(t.subject)}</p><pre>${esc(t.body)}</pre><button class="btn ghost" data-act="copy" data-tpl="${esc(t.id)}">Copy letter</button></article>`).join("");
-    $("#people").innerHTML = `<h2>People to write to</h2><p class="muted">Groups whose recent or best-known work sits next to yours, anywhere in the world. Posts change, so confirm on their page before you write. ${first5.length ? `Start with ${first5.map((p) => esc(p.name)).join(", ")}.` : ""}</p>
+    $("#people").innerHTML = `<h2>People to write to</h2><p class="muted">Groups whose recent or best-known work sits next to yours, anywhere in the world. Posts change, so confirm on their page before you write.</p>
       <ol class="steps"><li>Tell your supervisor before you propose anything to another group.</li><li>Read one recent paper of theirs and ask one specific question.</li><li>Keep it under 200 words, with one request and, if you can, one figure.</li><li>Take the e-mail address from their own page. Attach an up-to-date CV.</li><li>No reply in ten days? One short follow-up, then move on.</li></ol>` +
-      groups.map(([h, l]) => `<h3 class="month">${esc(h)}</h3><div class="fgrid">${l.map(person).join("")}</div>`).join("") + (letters ? `<h2>Letters to adapt</h2><p class="muted">Replace everything in square brackets. A letter that could go to anyone usually gets no answer.</p><div class="letters">${letters}</div>` : "");
+      SIDES.filter(([k]) => onSide(k)).map(([k, name]) => `<section class="people-half ${k}"><h2>${name} <small>${folk().filter((p) => personSide(p) === k).length}</small></h2>${names(k) ? `<p class="muted">Start with ${names(k)}.</p>` : ""}` +
+        groups(k).map(([h, l]) => `<h3 class="month">${esc(h)}</h3><div class="fgrid">${l.map(person).join("")}</div>`).join("") + "</section>").join("") + (letters ? `<h2>Letters to adapt</h2><p class="muted">Replace everything in square brackets. A letter that could go to anyone usually gets no answer.</p><div class="letters">${letters}</div>` : "");
   }
 
   // ── tracker ─────────────────────────────────────────────────────────────
@@ -374,12 +393,12 @@
 
   // ── search elsewhere, sources ───────────────────────────────────────────
   function renderSearch() {
-    const s = (S.prof && S.prof.search) || {}, terms = (s.terms || []).length ? s.terms : ["postdoc quantum memory"], places = (s.places || []).length ? s.places : ["Europe"];
+    const s = (S.prof && S.prof.search) || {}, terms = (s.terms || []).length ? s.terms : ["postdoc stellar spectroscopy machine learning"], places = (s.places || []).length ? s.places : ["Europe"];
     const q = terms[S.term] || terms[0], p = places[S.place] || places[0], e = encodeURIComponent, bare = q.replace(/^postdoc /, "");
-    const links = [["Quantiki postdocs", "https://www.quantiki.org/job-type/postdoc", "The quantum community's own job board"], ["INSPIRE jobs", "https://inspirehep.net/jobs", "Physics and astronomy postdocs"],
+    const links = [["Quantiki postdocs", "https://www.quantiki.org/job-type/postdoc", "The quantum community's own job board"], ["AAS job register", "https://aas.org/jobregister", "The main list of astronomy postdocs. It is not read automatically, so look every week"], ["EAS job directory", "https://eas.unige.ch/jobs.jsp", "European astronomy posts"], ["INSPIRE jobs", "https://inspirehep.net/jobs", "Physics and astronomy postdocs"],
       ["EURAXESS", `https://euraxess.ec.europa.eu/jobs/search?keywords=${e(q)}`, "European research jobs, including fellowships with a host"], ["Academic Positions", "https://academicpositions.com/jobs/position/post-doc/field/quantum-physics", "Postdoc posts in Europe"],
       ["LinkedIn jobs", `https://www.linkedin.com/jobs/search/?keywords=${e(q)}&location=${e(p)}&f_TPR=r2592000`, "Adverts from the last month"], ["LinkedIn posts", `https://www.linkedin.com/search/results/content/?keywords=${e(q)}&sortBy=%22date_posted%22`, "Group leaders announcing openings"],
-      ["Google jobs", `https://www.google.com/search?q=${e(q + " " + p)}&ibp=htl;jobs`, "Many job boards at once"], ["arXiv: new today", "https://arxiv.org/list/quant-ph/new", "Every new quantum physics preprint"],
+      ["Google jobs", `https://www.google.com/search?q=${e(q + " " + p)}&ibp=htl;jobs`, "Many job boards at once"], ["arXiv: stars, new today", "https://arxiv.org/list/astro-ph.SR/new", "Every new preprint on stars"], ["arXiv: quantum, new today", "https://arxiv.org/list/quant-ph/new", "Every new quantum physics preprint"],
       ["SciRate", "https://scirate.com/arxiv/quant-ph", "What quantum researchers are reading this week"], ["Google Scholar", `https://scholar.google.com/scholar?q=${e(bare)}&scisbd=1`, "Newest papers, and so who is hiring"]];
     $("#search").innerHTML = `<h2>Search elsewhere</h2><p class="muted">Some of these sites do not allow automatic reading, so the buttons take you there instead. When something looks good, add it to the tracker.</p>
       <div class="chips">${terms.map((t, i) => `<button data-term="${i}" aria-pressed="${t === q}">${esc(t)}</button>`).join("")}</div><div class="chips">${places.map((t, i) => `<button data-place="${i}" aria-pressed="${t === p}">${esc(t)}</button>`).join("")}</div>
@@ -406,13 +425,19 @@
   // ── tabs and events ─────────────────────────────────────────────────────
   const listView = () => { renderFilters(); renderList(); };
   const renderResearch = () => { if (window.Research) Research.render(); };
-  const RENDER = { postdocs: listView, ai: listView, short: renderShort, people: renderPeople, research: renderResearch, events: renderEvents, tracker: renderTracker, search: renderSearch, sources: renderSources };
+  const RENDER = { postdocs: listView, short: renderShort, people: renderPeople, research: renderResearch, events: renderEvents, tracker: renderTracker, search: renderSearch, sources: renderSources };
+  const SIDED = new Set(["postdocs", "short", "people", "research", "events"]);
+  function renderSide() {
+    const box = $("#side"); box.hidden = !SIDED.has(S.tab);
+    box.innerHTML = [["all", "Both halves"], ...SIDES].map(([k, l]) => `<button class="${k}" data-sideto="${k}" aria-pressed="${S.side === k}">${l}</button>`).join("");
+  }
+  function setSide(k) { S.side = k; if (window.Research) Research.setSide(k); }
   function show(tab) {
     if (!RENDER[tab]) tab = "postdocs";
     S.tab = tab; S.shown = 30;
     $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     $$(".view").forEach((v) => { v.hidden = v.id !== "view-" + (LIST.has(tab) ? "positions" : tab); });
-    RENDER[tab](); writeURL();
+    renderSide(); RENDER[tab](); writeURL();
   }
   function copyLetter(b) {
     const t = (S.data.templates || []).find((x) => x.id === b.dataset.tpl), pre = b.parentElement.querySelector("pre");
@@ -446,13 +471,16 @@
   }
   function bind() {
     $(".tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { S.preset = null; show(b.dataset.tab); } });
-    $("#discs").addEventListener("click", (e) => {
+    $("#side").addEventListener("click", (e) => { const b = e.target.closest("[data-sideto]"); if (b) { setSide(b.dataset.sideto); show(S.tab); } });
+    $("#halves").addEventListener("click", (e) => {
       const go = e.target.closest("[data-go]");
-      if (go) { S.preset = null; show(go.dataset.go); if ($(".tabs").scrollIntoView) $(".tabs").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      if (go) { S.preset = null; S.f = copy(BLANK); setSide(go.dataset.side); show(go.dataset.go); if ($(".tabs").scrollIntoView) $(".tabs").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    });
+    $("#discs").addEventListener("click", (e) => {
       const b = e.target.closest("[data-preset]"), p = b && PRESETS.find((x) => x.id === b.dataset.preset);
       if (!p) return;
       const off = S.preset === p.id;
-      S.f = { ...copy(BLANK), ...(off ? {} : copy(p.f)) }; S.q = ""; $("#q").value = ""; S.preset = off ? null : p.id;
+      S.f = { ...copy(BLANK), ...(off ? {} : copy(p.f)) }; S.q = ""; $("#q").value = ""; S.preset = off ? null : p.id; setSide("all");
       show(p.tab); update();
       if ($(".tabs").scrollIntoView) $(".tabs").scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -537,7 +565,7 @@
     S.ctx = LHScore.makeContext({ taxonomy: d.taxonomy, labels: d.labels, soft_cap: d.profiles.soft_cap, pin_floor: d.profiles.pin_floor });
     for (const p of d.profiles.list) S.profiles[p.id] = p;
     if (!S.profiles[S.pid]) S.pid = d.profiles.default;
-    if (window.Research) Research.setProfile(S.pid);
+    if (window.Research) { Research.setProfile(S.pid); Research.setSide(S.side); }
     rescore(); renderHeader(); save(); show(S.tab);
     research.then(() => { renderHeader(); if (S.tab === "research" || S.tab === "sources") RENDER[S.tab](); });
     store.set("lastVisit", new Date().toISOString());

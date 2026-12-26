@@ -6,14 +6,16 @@
 # thread  always file this feed's items under this thread
 # match   broad feeds keep only items whose title or text matches this (the lists under `match:`)
 #
-# Threads are decided in news.py: memory, eit, rydberg, optics, computing, astroml, stars.
+# Threads are decided in news.py: astroml, spectra, stars, trust (stars and AI); memory, eit, rydberg, optics, computing (quantum).
 
 keep_days: {paper: 45, journal: 45, news: 21}
-limit: {paper: 260, journal: 160, news: 110}
+limit: {paper: 260, journal: 160, news: 110}        # shared equally between his two halves
 
 match:
   quantum: "quantum memor|QRAM|rydberg|electromagnetically[- ]induced transparency|polariton|slow light|photon|qubit|quantum (comput|optic|network|information|gate|repeater|simulat|sens)|neutral[- ]atom|cold atom|ultracold|optical tweezer|atom array|entangle"
   astro: "stellar|\\bstars?\\b|exoplanet|spectr|asteroseism|machine learning|neural network|deep learning|artificial intelligence|\\bAI\\b|\\bGaia\\b"
+
+  starsml: "stellar (param|spectr|atmos|abund|label|age|popul|astrophys|evol|activ|oscill)|effective temperature|surface gravit|asteroseism|spectroscopic survey|\\bGaia\\b|\\b[KM] dwarfs?\\b|brown dwarf|red giants?|metallicit|machine learning|neural network|deep learning|bayesian"
 
 sources:
   # ── preprints ────────────────────────────────────────────────────────────
@@ -30,6 +32,15 @@ sources:
   - {name: "arXiv · machine learning for stars", kind: paper, type: arxiv, thread: astroml, max: 40,
      query: '(cat:astro-ph.SR OR cat:astro-ph.IM OR cat:astro-ph.GA OR cat:astro-ph.EP) AND (all:"machine learning" OR all:"neural network" OR all:"deep learning") AND (all:stellar OR all:"stellar parameters" OR all:spectra)'}
 
+  - {name: "arXiv · stellar spectra and parameters", kind: paper, type: arxiv, thread: spectra, max: 40,
+     query: '(cat:astro-ph.SR OR cat:astro-ph.GA) AND (all:"stellar parameters" OR all:"effective temperature" OR all:"stellar spectra" OR all:"stellar labels" OR all:"spectroscopic survey")'}
+  - {name: "arXiv · uncertainty and Bayesian deep learning", kind: paper, type: arxiv, thread: trust, max: 30,
+     query: '(cat:astro-ph.IM OR cat:stat.ML OR cat:cs.LG) AND (all:"Bayesian neural network" OR all:"Bayesian deep learning" OR all:"calibrated uncertainties")'}
+  - {name: "arXiv · posteriors for astronomy", kind: paper, type: arxiv, thread: trust, max: 25,
+     query: 'cat:astro-ph.* AND (all:"simulation-based inference" OR all:"normalizing flow" OR all:"invertible neural network")'}
+  - {name: "arXiv · asteroseismology and cool stars", kind: paper, type: arxiv, thread: stars, max: 25,
+     query: 'cat:astro-ph.SR AND (all:asteroseismology OR all:"M dwarfs" OR all:"brown dwarfs")'}
+
   # ── journals ─────────────────────────────────────────────────────────────
   - {name: PRX Quantum, kind: journal, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/prxquantum.xml"}
   - {name: Physical Review Letters, kind: journal, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/prl.xml"}
@@ -39,6 +50,11 @@ sources:
   - {name: Nature Physics, kind: journal, type: crossref, match: quantum, issn: "1745-2473"}
   - {name: npj Quantum Information, kind: journal, type: crossref, match: quantum, issn: "2056-6387"}
   - {name: Nature Astronomy, kind: journal, type: crossref, match: astro, issn: "2397-3366"}
+  - {name: Astronomy & Astrophysics, kind: journal, type: crossref, match: starsml, issn: "1432-0746"}
+  - {name: Monthly Notices of the RAS, kind: journal, type: crossref, match: starsml, issn: "1365-2966"}
+  - {name: The Astrophysical Journal, kind: journal, type: crossref, match: starsml, issn: "1538-4357"}
+  - {name: The Astronomical Journal, kind: journal, type: crossref, match: starsml, issn: "1538-3881"}
+  - {name: Astronomy and Computing, kind: journal, type: crossref, match: starsml, issn: "2213-1337"}
 
   # ── news ─────────────────────────────────────────────────────────────────
   - {name: APS Physics, kind: news, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/physics.xml"}
@@ -47,3 +63,4 @@ sources:
   - {name: Quanta Magazine, kind: news, type: rss, match: quantum, url: "https://api.quantamagazine.org/feed/"}
   - {name: The Quantum Insider, kind: news, type: rss, match: quantum, url: "https://thequantuminsider.com/feed/"}
   - {name: AAS Nova, kind: news, type: rss, match: astro, thread: stars, url: "https://aasnova.org/feed/"}
+  - {name: Phys.org astronomy, kind: news, type: rss, match: astro, url: "https://phys.org/rss-feed/space-news/astronomy/"}

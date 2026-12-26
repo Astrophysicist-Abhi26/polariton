@@ -1,5 +1,5 @@
 # People whose work is close to his, to write to about a collaboration or a visit.
-#   group    theory | labs | memory | qram | stars
+#   group    spectra | bayes | surveys (stars and AI)   theory | labs | memory | qram (quantum)
 #   start    true for the few to write to first
 #   why      what connects their work to his
 #   idea     something concrete to propose or ask
@@ -8,6 +8,176 @@
 # Affiliations and papers were taken on 26 December 2026 from university pages, alphaXiv profiles and arXiv.
 # Not every profile link was opened one by one.
 people:
+# ── stars and AI ───────────────────────────────────────────────────────────
+- id: bovy
+  group: spectra
+  start: true
+  name: Jo Bovy
+  role: Professor of Astronomy and Astrophysics
+  institute: University of Toronto
+  city: Toronto
+  country: CA
+  why: His group built astroNN, Bayesian neural networks for stellar spectra. The closest method match to your PhD.
+  idea: Show how your uncertainties compare with theirs on the same stars.
+  page: https://astro.utoronto.ca/~bovy
+  paper: {title: "galpy with differentiable, accelerated backends: galactic dynamics in jax and PyTorch", url: "https://arxiv.org/abs/2611.14614", year: 2026}
+- id: ting
+  group: spectra
+  name: Yuan-Sen Ting
+  role: Associate Professor of Astrophysics
+  institute: The Ohio State University
+  city: Columbus
+  country: US
+  why: Machine learning for stellar spectroscopy, from labels for large surveys to newer language-model methods.
+  idea: Offer your uncertainty estimates for a survey pipeline and ask what they would need.
+  page: https://www.ysting.space/
+  paper: {title: Independent Verification of Public 4MOST Data and of the 4MOST Level 1 Products, url: "https://arxiv.org/abs/2612.23084", year: 2026}
+- id: sanders
+  group: spectra
+  name: Jason Sanders
+  role: Associate Professor of Astrophysics
+  institute: University College London
+  city: London
+  country: GB
+  why: Stellar parameters with uncertainties from neural networks applied to Gaia low-resolution spectra.
+  idea: Test your network on their kind of data and ask about the cases where the two disagree.
+  page: https://www.homepages.ucl.ac.uk/~ucapjls/
+  paper: {title: Stellar Atmospheric Parameters From Gaia BP/RP Spectra using Uncertain Neural Networks, url: "https://arxiv.org/abs/2405.10699", year: 2024}
+- id: bergemann
+  group: "spectra"
+  start: true
+  name: "Maria Bergemann"
+  role: "Lise Meitner Group Leader, Stellar spectroscopy and populations"
+  institute: "Max Planck Institute for Astronomy"
+  city: "Heidelberg"
+  country: "DE"
+  why: "Physics of stellar spectra joined to neural networks that return a full posterior, built for the 4MOST survey. Very close to what your network does."
+  idea: "Ask how your uncertainties hold up on their synthetic spectra, which include effects that simpler models leave out."
+  page: "https://www.mpia.de/person/40632/2285"
+  paper: {title: "A method to derive self-consistent NLTE astrophysical parameters for 4 million high-resolution 4MOST stellar spectra in half a day with invertible neural networks", url: "https://arxiv.org/abs/2602.18340", year: 2026}
+- id: magrini
+  group: "spectra"
+  name: "Laura Magrini"
+  role: "Researcher"
+  institute: "INAF, Arcetri Astrophysical Observatory"
+  city: "Florence"
+  country: "IT"
+  why: "Co-wrote a study in which a network gives temperature, gravity and metallicity with their errors from Gaia-ESO spectra. The same question as your PhD, with another method."
+  idea: "Propose the same test stars for both methods: theirs and your Bayesian network."
+  page: "https://www.alphaxiv.org/@laura-magrini"
+  paper: {title: "Inferring stellar parameters and their uncertainties from high-resolution spectroscopy using invertible neural networks", url: "https://arxiv.org/abs/2409.10621", year: 2024}
+- id: ali-luo
+  group: "spectra"
+  name: "A-Li Luo"
+  role: "Professor"
+  institute: "National Astronomical Observatories, Chinese Academy of Sciences"
+  city: "Beijing"
+  country: "CN"
+  why: "Works on the LAMOST survey and on fast ways to infer stellar parameters from very large sets of spectra."
+  idea: "Ask whether your network could be tried on public LAMOST spectra, and which labels they trust most."
+  page: "https://www.alphaxiv.org/@a-li-luo"
+  paper: {title: "PISP: Projected-Space Inference of Stellar Parameters", url: "https://arxiv.org/abs/2604.15855", year: 2026}
+- id: allende-prieto
+  group: "spectra"
+  name: "Carlos Allende Prieto"
+  role: "Research Professor"
+  institute: "Instituto de Astrofísica de Canarias"
+  city: "La Laguna"
+  country: "ES"
+  why: "Stellar parameters for tens of millions of stars from Gaia spectra, by fitting models. A strong yardstick for a neural network."
+  idea: "Ask to compare your values with theirs, star by star, and look at where they part."
+  page: "https://www.alphaxiv.org/@carlos-allende-prieto"
+  paper: {title: "Mapping the Milky Way with Gaia Bp/Rp spectra I: Systematic flux corrections and atmospheric parameters for 68 million stars", url: "https://arxiv.org/abs/2411.19105", year: 2024}
+- id: moya
+  group: "bayes"
+  start: true
+  name: "Andrés Moya"
+  role: "Project leader, Department of Astronomy and Astrophysics"
+  institute: "Universitat de València"
+  city: "Valencia"
+  country: "ES"
+  why: "Uses Bayesian neural networks to find the mass, radius and age of stars, with the uncertainty kept throughout. The nearest match to your own method."
+  idea: "Offer your temperature, gravity and metallicity posteriors as the input to their age model."
+  page: "https://www.uv.es/uvweb/astronomy-astrophysics-department/en/research/research-projects/dafem-unraveling-physics-stars/presentation-1286253243453.html"
+  paper: {title: "Unveiling the Power of Uncertainty: A Journey into Bayesian Neural Networks for Stellar dating", url: "https://arxiv.org/abs/2503.21153", year: 2025}
+- id: sarro
+  group: "bayes"
+  name: "Luis M. Sarro"
+  role: "Department of Artificial Intelligence"
+  institute: "UNED"
+  city: "Madrid"
+  country: "ES"
+  why: "An AI department member who works on Bayesian methods for stars, including Gaia's own data releases."
+  idea: "Ask how they test whether a network's error bars are honest, then run that test on yours."
+  page: "https://www.alphaxiv.org/@luis-m-sarro"
+  paper: {title: "Unveiling the Power of Uncertainty: A Journey into Bayesian Neural Networks for Stellar dating", url: "https://arxiv.org/abs/2503.21153", year: 2025}
+- id: hogg
+  group: "bayes"
+  name: "David W. Hogg"
+  role: "Senior Research Scientist, and Professor at New York University"
+  institute: "Flatiron Institute"
+  city: "New York"
+  country: "US"
+  why: "Data-driven models of stellar spectra and careful statistics in astronomy."
+  idea: "One sharp statistical question about your method. Mention it if you also apply to the Flatiron pre-doctoral programme."
+  page: "http://cosmo.nyu.edu/hogg/"
+  paper: {title: "AspGap: Augmented Stellar Parameters and Abundances for 23 million RGB stars from Gaia XP low-resolution spectra", url: "https://arxiv.org/abs/2309.14294", year: 2023}
+- id: klessen
+  group: "bayes"
+  name: "Ralf S. Klessen"
+  role: "Institute for Theoretical Astrophysics"
+  institute: "Heidelberg University"
+  city: "Heidelberg"
+  country: "DE"
+  why: "His group builds networks that give a full posterior for stellar properties, here with dust included."
+  idea: "Compare your Bayesian network with their invertible network on the same synthetic stars."
+  page: "https://www.alphaxiv.org/@ralf-klessen"
+  paper: {title: "Characterising stellar photometry with invertible neural networks: Joint inference of stellar parameters and extinction", url: "https://arxiv.org/abs/2611.27342", year: 2026}
+- id: sivarani
+  group: "surveys"
+  start: true
+  name: "Thirupathi Sivarani"
+  role: "Senior Professor"
+  institute: "Indian Institute of Astrophysics"
+  city: "Bengaluru"
+  country: "IN"
+  why: "Stellar spectroscopy in India, with real spectra from Indian telescopes. A visit needs no visa and little money."
+  idea: "Ask for a set of well-studied stars to try your network on, and offer to visit for a few weeks."
+  page: "http://sites.google.com/site/sivarani/"
+  paper: {title: "Host-star metallicities and kinematics of directly imaged brown-dwarf companions", url: "https://arxiv.org/abs/2609.17911", year: 2026}
+- id: hanasoge
+  group: "surveys"
+  name: "Shravan Hanasoge"
+  role: "Professor, Astronomy and Astrophysics"
+  institute: "Tata Institute of Fundamental Research"
+  city: "Mumbai"
+  country: "IN"
+  why: "Machine learning on the oscillations of stars, which gives gravity by a route that does not use spectra."
+  idea: "Check your gravities against theirs for red giants measured both ways."
+  page: "http://web.tifr.res.in/~hanasoge"
+  paper: {title: "ROSE (Red-giant Oscillations Spectra Estimator): A Modular Machine-Learning Framework for Automated Asteroseismic Characterisation. I", url: "https://arxiv.org/abs/2610.10312", year: 2026}
+- id: burgasser
+  group: "surveys"
+  name: "Adam J. Burgasser"
+  role: "Professor of Astronomy and Astrophysics"
+  institute: "UC San Diego"
+  city: "San Diego"
+  country: "US"
+  why: "Machine learning to classify the coolest stars and brown dwarfs from their spectra."
+  idea: "Ask how your network could be extended to cool dwarfs, where the lines crowd together."
+  page: "http://www.coolstarlab.org/"
+  paper: {title: "Classifying Cool Dwarfs: Comprehensive Spectral Typing of Field and Peculiar Dwarfs Using Machine Learning", url: "https://arxiv.org/abs/2508.09370", year: 2025}
+- id: koposov
+  group: "surveys"
+  name: "Sergey Koposov"
+  role: "Professor, Personal Chair of Astronomy"
+  institute: "University of Edinburgh"
+  city: "Edinburgh"
+  country: "GB"
+  why: "Statistics and data science for very large stellar surveys, including stars seen by DESI."
+  idea: "Ask which stars in the public DESI spectra are hardest to fit, and try your network on those."
+  page: "https://www.roe.ac.uk/~skoposov"
+  paper: {title: "DESI 1917: A Stellar Messenger from the Early Universe", url: "https://arxiv.org/abs/2612.29532", year: 2026}
 # ── Rydberg photons and gates, theory ──────────────────────────────────────
 - id: petrosyan
   group: theory
@@ -179,42 +349,6 @@ people:
   idea: Ask what error budget your router would need to be useful inside their architecture.
   page: https://www.yongshanding.com/
   paper: {title: Error-Corrected QRAM Queries with One-Fault-Tolerant CSWAP Gates, url: "https://arxiv.org/abs/2610.17185", year: 2026}
-# ── machine learning for stars ─────────────────────────────────────────────
-- id: bovy
-  group: stars
-  start: true
-  name: Jo Bovy
-  role: Professor of Astronomy and Astrophysics
-  institute: University of Toronto
-  city: Toronto
-  country: CA
-  why: His group built astroNN, Bayesian neural networks for stellar spectra. The closest method match to your PhD.
-  idea: Show how your uncertainties compare with theirs on the same stars.
-  page: https://astro.utoronto.ca/~bovy
-  paper: {title: "galpy with differentiable, accelerated backends: galactic dynamics in jax and PyTorch", url: "https://arxiv.org/abs/2611.14614", year: 2026}
-- id: ting
-  group: stars
-  name: Yuan-Sen Ting
-  role: Associate Professor of Astrophysics
-  institute: The Ohio State University
-  city: Columbus
-  country: US
-  why: Machine learning for stellar spectroscopy, from labels for large surveys to newer language-model methods.
-  idea: Offer your uncertainty estimates for a survey pipeline and ask what they would need.
-  page: https://www.ysting.space/
-  paper: {title: Independent Verification of Public 4MOST Data and of the 4MOST Level 1 Products, url: "https://arxiv.org/abs/2612.23084", year: 2026}
-- id: sanders
-  group: stars
-  name: Jason Sanders
-  role: Associate Professor of Astrophysics
-  institute: University College London
-  city: London
-  country: GB
-  why: Stellar parameters with uncertainties from neural networks applied to Gaia low-resolution spectra.
-  idea: Test your network on their kind of data and ask about the cases where the two disagree.
-  page: https://www.homepages.ucl.ac.uk/~ucapjls/
-  paper: {title: Stellar Atmospheric Parameters From Gaia BP/RP Spectra using Uncertain Neural Networks, url: "https://arxiv.org/abs/2405.10699", year: 2024}
-
 # A first letter to adapt. Keep it short; attach a CV and, if possible, one figure.
 templates:
 - id: collaborate

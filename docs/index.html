@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Polariton">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>Polariton · postdocs, collaborations and research for Avirup</title>
-<meta name="description" content="Postdoc positions, short projects, people to write to and the latest research in quantum memory, Rydberg atoms and AI for stars.">
+<title>Avirup · Polariton: postdocs, collaborations and research</title>
+<meta name="description" content="Avirup’s page: postdocs, short projects, people to write to and the latest research, for AI on stars and for quantum light and matter.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#100e2b">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -24,7 +24,7 @@
 <canvas id="burst" aria-hidden="true"></canvas>
 
 <header class="top">
-  <a class="brand" href="./" aria-label="Polariton home"><img src="icon.svg" alt="" width="38" height="38"><span class="wordmark">Polariton</span></a>
+  <a class="brand" href="./" aria-label="Polariton home"><img src="icon.svg" alt="" width="38" height="38"><span class="wordmark">Polariton <small>for Avirup</small></span></a>
   <div class="controls">
     <label class="profile"><span>Rank for</span> <select id="profile" aria-label="Ranking profile"></select></label>
     <button id="tune-btn" class="btn ghost" aria-expanded="false" aria-controls="tune">Tune</button>
@@ -43,16 +43,17 @@
   <div class="hero-text">
     <h1 id="hello">Hello, Avirup!</h1>
     <p id="today" class="today">Waiting for a photon…</p>
+    <div id="halves" class="halves" role="group" aria-label="The two halves of your work"></div>
     <div id="discs" class="discs" role="group" aria-label="Quick searches"></div>
     <p id="status" class="status"></p>
   </div>
   <figure class="stage">
     <div class="bulb">
       <canvas id="ring" width="880" height="880" aria-hidden="true"></canvas>
-      <button id="portrait" type="button" aria-label="Avirup's avatar. Tap for a one-liner."><img src="avirup.svg" width="440" height="440" alt="Cartoon of a young physicist with short dark hair and laser goggles, in a violet hoodie, with a small star on his shoulder and a Rydberg atom above his finger"></button>
+      <button id="portrait" type="button" aria-label="Avirup's avatar. Tap for a one-liner."><img src="avirup.svg" width="440" height="440" alt="Cartoon of Avirup with swept black hair and a short beard, in a navy blazer and cream sweater with a conference badge, a small star on his shoulder and a Rydberg atom above his finger"></button>
     </div>
     <p id="quip" class="quip" aria-live="polite"></p>
-    <figcaption>A ring of pretend atoms, catching a photon and giving it back<small id="counts" class="muted"></small></figcaption>
+    <figcaption>A ring of pretend atoms and stars, catching light and giving it back<small id="counts" class="muted"></small></figcaption>
   </figure>
 </section>
 
@@ -64,11 +65,11 @@
   <button role="tab" data-tab="people">People to write to</button>
   <button role="tab" data-tab="research">Latest research <span id="rcount" class="count"></span></button>
   <button role="tab" data-tab="events">Events</button>
-  <button role="tab" data-tab="ai">AI &amp; stars</button>
   <button role="tab" data-tab="tracker">My tracker <span id="tcount" class="count"></span></button>
   <button role="tab" data-tab="search">Search elsewhere</button>
   <button role="tab" data-tab="sources">Sources</button>
 </nav>
+<div id="side" class="side" role="group" aria-label="Which half of your work to show"></div>
 
 <main>
   <section id="view-positions" class="view">
@@ -147,20 +148,52 @@
   <section id="view-sources" class="view" hidden><div id="sources"></div></section>
 </main>
 
-<section class="bench" aria-labelledby="bench-h">
-  <div class="bench-text">
-    <h2 id="bench-h">Can you stop a pulse of light and get it back?</h2>
-    <p>A control laser makes a cloud of atoms transparent. Inside, the pulse travels as a polariton: part light, part atomic excitation. Turn the control down and see which part is left.</p>
-    <label class="slider">Control field <output id="ctlout"></output><input id="ctl" type="range" min="0" max="100" value="60" aria-label="Control field strength"></label>
-    <label class="slider">Atom density <output id="densout"></output><input id="dens" type="range" min="10" max="100" value="50" aria-label="Atom density"></label>
-    <div class="row">
-      <button id="store" class="btn" type="button">Switch control off (store)</button>
-      <button id="release" class="btn ghost" type="button" disabled>Switch it on (read out)</button>
-    </div>
-    <p id="verdict" class="verdict" aria-live="polite"></p>
-    <p class="muted small">A toy model of electromagnetically induced transparency. Speeds are not to scale and losses are left out.</p>
+<section id="lab" class="lab" aria-labelledby="lab-h">
+  <div class="lab-head"><h2 id="lab-h">Avirup’s lab</h2><p class="muted">Three toy experiments from your own work. Play with them.</p></div>
+  <div class="exps" role="tablist" aria-label="Experiments">
+    <button role="tab" data-exp="star"><b>Read a star</b><small>stellar spectra, Bayesian networks</small></button>
+    <button role="tab" data-exp="light"><b>Stop light</b><small>polaritons, stored light</small></button>
+    <button role="tab" data-exp="qram"><b>Ask a quantum memory</b><small>QRAM, Rydberg routers</small></button>
   </div>
-  <canvas id="spikes" role="img" aria-label="A pulse of light entering a cloud of atoms, with bars showing how much of it is light and how much is stored in the atoms"></canvas>
+  <div class="bench" data-bench="star">
+    <div class="bench-text">
+      <h3>How well can a noisy spectrum tell you what a star is?</h3>
+      <p>Pick a star and a noise level. The panel works out every star that could have made this spectrum, which is the honest answer a Bayesian neural network learns to give in one step.</p>
+      <label class="slider">Temperature <output id="stout"></output><input id="st" type="range" min="3500" max="9500" step="20" value="5760" aria-label="Temperature of the star"></label>
+      <label class="slider">Metals <output id="smout"></output><input id="sm" type="range" min="-18" max="4" value="0" aria-label="Amount of metals in the star"></label>
+      <label class="slider">Noise <output id="snout"></output><input id="sn" type="range" min="2" max="40" value="12" aria-label="Noise in the spectrum"></label>
+      <div class="row"><button id="newspec" class="btn" type="button">Take a new exposure</button><button id="anystar" class="btn ghost" type="button">Another star</button></div>
+      <p id="starverdict" class="verdict" aria-live="polite"></p>
+      <p class="muted small">The lines and their strengths are simplified. The sum over all possible stars is real, on a grid of 1,482 models.</p>
+    </div>
+    <canvas id="starbench" role="img" aria-label="A star's spectrum with noise, and a map of the temperatures and metal contents that fit it"></canvas>
+  </div>
+  <div class="bench" data-bench="light" hidden>
+    <div class="bench-text">
+      <h3>Can you stop a pulse of light and get it back?</h3>
+      <p>A control laser makes a cloud of atoms transparent. Inside, the pulse travels as a polariton: part light, part atomic excitation. Turn the control down and see which part is left.</p>
+      <label class="slider">Control field <output id="ctlout"></output><input id="ctl" type="range" min="0" max="100" value="60" aria-label="Control field strength"></label>
+      <label class="slider">Atom density <output id="densout"></output><input id="dens" type="range" min="10" max="100" value="50" aria-label="Atom density"></label>
+      <div class="row">
+        <button id="store" class="btn" type="button">Switch control off (store)</button>
+        <button id="release" class="btn ghost" type="button" disabled>Switch it on (read out)</button>
+      </div>
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+      <p class="muted small">A toy model of electromagnetically induced transparency. Speeds are not to scale and losses are left out.</p>
+    </div>
+    <canvas id="spikes" role="img" aria-label="A pulse of light entering a cloud of atoms, with bars showing how much of it is light and how much is stored in the atoms"></canvas>
+  </div>
+  <div class="bench" data-bench="qram" hidden>
+    <div class="bench-text">
+      <h3>What if a memory could be asked two questions at once?</h3>
+      <p>The walker is a pulse of light. At every fork, Rydberg atoms turn it left or right according to one bit of the address. Set a bit to “0 and 1” and it takes both roads.</p>
+      <div class="bits"><span>Address</span><button class="bit" data-bit="0" type="button"></button><button class="bit" data-bit="1" type="button"></button><button class="bit" data-bit="2" type="button"></button></div>
+      <div class="row"><button id="sendq" class="btn" type="button">Send the walker</button><button id="askall" class="btn ghost" type="button">Ask all eight</button></div>
+      <p id="qramverdict" class="verdict" aria-live="polite"></p>
+      <p class="muted small">Tap a memory cell to flip its bit. An ideal picture: a real photon could be lost on the way.</p>
+    </div>
+    <canvas id="qrambench" role="img" aria-label="A binary tree of atomic routers leading to eight memory cells"></canvas>
+  </div>
 </section>
 
 <footer>
@@ -184,6 +217,7 @@
 
 <script src="score.js"></script>
 <script src="scene.js"></script>
+<script src="lab.js"></script>
 <script src="research.js"></script>
 <script src="app.js"></script>
 </body>

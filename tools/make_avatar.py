@@ -1,15 +1,16 @@
-"""Draws docs/avirup.svg: a cartoon young physicist, not a likeness. Bold ink lines, flat shading, a small star on his shoulder,
-a Rydberg atom (one electron far out) circling above his finger, and laser-safety goggles that drop when he is tapped (class "cool"
-on the svg) or now and then by themselves.  Run from the repository root: python tools/make_avatar.py"""
+"""Draws docs/avirup.svg: a friendly cartoon of Avirup giving a talk, in the clothes he wore for it: navy blazer, green collar, cream
+sweater with a navy stripe, conference lanyard. A small star on his shoulder stands for his PhD, the Rydberg atom above his finger for
+his quantum work. Laser goggles drop when he is tapped (class "cool" on the svg).  Run from the repository root: python tools/make_avatar.py"""
 import math
 import os
 import re
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "avirup.svg")
 INK = "#141033"
-HAIR, HAIR2, SHINE = "#17121c", "#2c2334", "#63507a"
-SKIN, SHADE, BLUSH = "#cf9366", "#b2774c", "#e8775c"
-HOOD, HOOD2, HOOD3 = "#6a58e8", "#4a3bc0", "#9484ff"
+HAIR, HAIR2, SHINE = "#15121a", "#2b2533", "#5b5168"
+SKIN, SHADE, BLUSH = "#c48a5e", "#a56d45", "#dd7355"
+NAVY, NAVY2, NAVY3 = "#2c3a72", "#1e2956", "#43549a"
+CREAM, CREAM2, GREEN, GREEN2, TAPE = "#f1ead9", "#d9cfb8", "#4d6a55", "#374f40", "#f7f5ff"
 CYAN, ROSE, GOLD, LIME = "#6fe3ff", "#ff7ac6", "#ffd166", "#8df28d"
 
 STYLE = """
@@ -24,10 +25,10 @@ STYLE = """
 .seye{transform-box:fill-box;transform-origin:center;animation:blink 4.1s infinite}
 .ray{stroke-dasharray:3 11;animation:ray 1.4s linear infinite}@keyframes ray{to{stroke-dashoffset:-28}}
 .packet{stroke-dasharray:420;animation:travel 4.6s linear infinite}@keyframes travel{from{stroke-dashoffset:420}to{stroke-dashoffset:-420}}
-.goggles{animation:goggles 15s ease-in-out infinite;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-@keyframes goggles{0%,64%,90%,100%{transform:translateY(0)}67%,87%{transform:translateY(80px)}}
-.glint{animation:glint 15s linear infinite}@keyframes glint{0%,69%{transform:translateX(-90px)}76%,100%{transform:translateX(170px)}}
-.cool .goggles{animation:none;transform:translateY(80px)}.cool .brow{animation:none;transform:translateY(-8px)}
+.goggles{opacity:0;transform:translateY(-34px);transition:transform .38s cubic-bezier(.3,1.5,.5,1),opacity .16s}
+.glint{transform:translateX(-90px)}.cool .glint{transition:transform .8s .3s;transform:translateX(170px)}
+.badge{transform-origin:208px 372px;animation:badge 6.4s ease-in-out infinite}@keyframes badge{0%,100%{transform:rotate(2.4deg)}50%{transform:rotate(-2.4deg)}}
+.cool .goggles{opacity:1;transform:translateY(80px)}.cool .brow{animation:none;transform:translateY(-8px)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 """
 
@@ -86,44 +87,62 @@ def avatar():
     bg = ('<circle cx="220" cy="226" r="190" fill="#221d52"/><g clip-path="url(#av-disc)"><circle cx="220" cy="196" r="190" fill="url(#av-glow)"/>'
           + packet(20, 176, 210, 40, CYAN, 6, 18) + packet(236, 44, 430, 196, ROSE, 6, 16) + packet(24, 388, 176, 300, LIME, 5, 13, 6) + packet(292, 316, 424, 392, GOLD, 5, 13, 6) + dots + "</g>"
           f'<circle cx="220" cy="226" r="190" fill="none" stroke="{INK}" stroke-width="7"/><circle cx="220" cy="226" r="190" fill="none" stroke="url(#av-rim)" stroke-width="3.4"/>')
-    hood_back = f'<path d="M118 322C104 270 142 246 214 246C288 246 326 270 312 322Z" fill="{HOOD2}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
-    body = (f'<path d="M184 268H246V318C246 336 184 336 184 318Z" fill="{SHADE}" stroke="{INK}" stroke-width="5"/>'
-            f'<path d="M52 446C54 372 84 336 140 318L176 304C186 328 246 328 256 304L292 318C350 336 380 372 384 446Z" fill="{HOOD}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
-            f'<path d="M176 304C186 328 246 328 256 304L268 309C262 348 170 348 163 309Z" fill="{HOOD3}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
-            f'<path d="M190 336C188 358 190 372 187 390M242 336C244 356 241 370 245 384" fill="none" stroke="#fff5e6" stroke-width="5" stroke-linecap="round"/><circle cx="187" cy="393" r="5" fill="#fff5e6" stroke="{INK}" stroke-width="3"/><circle cx="245" cy="387" r="5" fill="#fff5e6" stroke="{INK}" stroke-width="3"/>'
-            f'<path d="M96 446C100 412 104 392 112 374M334 446C332 412 326 392 318 374" fill="none" stroke="{HOOD2}" stroke-width="6" stroke-linecap="round"/>'
-            # a ket badge: |r>, the Rydberg state
-            f'<g transform="translate(282 386)"><circle r="23" fill="#fff5e6" stroke="{INK}" stroke-width="4"/><path d="M-12 -11V11M4 -11L13 0L4 11" fill="none" stroke="{INK}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<path d="M-6 7V-4C-4 -7 0 -8 3 -5" fill="none" stroke="{ROSE}" stroke-width="3.8" stroke-linecap="round"/></g>')
-    face = (f'<path d="M136 214C124 208 120 226 126 238C130 248 138 250 144 246M288 214C300 208 304 226 298 238C294 248 286 250 280 246" fill="{SKIN}" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
-            f'<path d="M140 176C134 238 142 270 176 292C198 306 230 306 252 292C284 270 292 238 286 176C280 124 148 122 140 176Z" fill="{SKIN}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
-            f'<path d="M150 252C160 274 176 290 196 296C222 302 250 294 264 274C246 288 208 292 184 280C168 272 158 264 150 252Z" fill="{SHADE}" opacity=".55"/>'
-            f'<ellipse cx="164" cy="246" rx="13" ry="7.5" fill="{BLUSH}" opacity=".42"/><ellipse cx="264" cy="246" rx="13" ry="7.5" fill="{BLUSH}" opacity=".42"/>'
-            + eye(184, -1) + eye(244, 1) +
-            f'<g class="brow"><path d="M163 193C173 186 190 185 202 190" fill="none" stroke="{HAIR}" stroke-width="8.4" stroke-linecap="round"/></g><path d="M228 189C240 184 256 185 266 192" fill="none" stroke="{HAIR}" stroke-width="8.4" stroke-linecap="round"/>'
-            f'<path d="M215 214C213 226 206 236 209 242C213 247 220 246 224 243" fill="none" stroke="{INK}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<path d="M186 259C200 275 232 276 246 257" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round"/><path d="M194 265C208 273 226 273 238 263C232 276 202 278 194 265Z" fill="#fff" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
-    hair = (f'<path d="M138 208C122 176 124 132 154 112C160 94 194 82 220 90C242 76 284 90 292 118C310 140 306 178 290 208C290 188 287 172 279 160C268 156 262 148 260 138C236 154 188 152 160 142C160 154 150 162 146 168C141 180 139 194 138 208Z" fill="{HAIR}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
-            f'<path d="M168 112C182 100 204 98 220 104M236 98C254 94 272 102 280 116" fill="none" stroke="{SHINE}" stroke-width="6" stroke-linecap="round"/>'
-            f'<path d="M176 130C196 138 222 136 240 122M250 132C264 132 276 140 282 152" fill="none" stroke="{HAIR2}" stroke-width="6" stroke-linecap="round"/>')
+    body = (f'<path d="M180 262H250V330C250 346 180 346 180 330Z" fill="{SHADE}" stroke="{INK}" stroke-width="5"/>'
+            # cream sweater with its stripe
+            f'<path d="M150 446C148 398 152 352 170 316C188 344 242 344 260 316C278 352 282 398 280 446Z" fill="{CREAM}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<path d="M152 372C190 381 240 381 278 372L279 389C240 398 190 398 151 389Z" fill="{NAVY2}"/><path d="M149 432C190 441 240 441 281 432V450H149Z" fill="{CREAM2}"/>'
+            # shirt collar
+            f'<path d="M178 292C160 300 152 314 150 330L184 352L212 334C196 328 184 312 178 292Z" fill="{GREEN}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<path d="M252 292C270 300 278 314 280 330L246 352L216 334C234 328 246 312 252 292Z" fill="{GREEN}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/><path d="M160 324L184 341M270 324L246 341" stroke="{GREEN2}" stroke-width="4" stroke-linecap="round"/>'
+            # blazer
+            f'<path d="M52 446C52 384 78 344 128 324L162 308C150 352 156 404 178 446Z" fill="{NAVY}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
+            f'<path d="M378 446C378 384 352 344 302 324L268 308C280 352 274 404 252 446Z" fill="{NAVY}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
+            f'<path d="M162 308L134 322C126 346 128 362 134 376L148 374L144 390C152 412 164 430 178 446C158 404 150 352 162 308Z" fill="{NAVY3}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<path d="M268 308L296 322C304 346 302 362 296 376L282 374L286 390C278 412 266 430 252 446C272 404 280 352 268 308Z" fill="{NAVY3}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<path d="M92 446C94 416 98 396 108 376M338 446C336 416 332 396 322 376" fill="none" stroke="{NAVY2}" stroke-width="6" stroke-linecap="round"/>'
+            # lanyard, badge: a star and the Rydberg state |r>
+            f'<path d="M160 318C166 344 188 366 204 380M270 318C264 344 228 366 212 380" fill="none" stroke="{INK}" stroke-width="13" stroke-linecap="round"/><path d="M160 318C166 344 188 366 204 380M270 318C264 344 228 366 212 380" fill="none" stroke="{TAPE}" stroke-width="7" stroke-linecap="round"/>'
+            f'<path d="M167 332l5 7M179 350l6 7M263 332l-5 7M249 350l-6 7" stroke="{NAVY3}" stroke-width="3" stroke-linecap="round"/>'
+            f'<g class="badge"><rect x="180" y="376" width="56" height="58" rx="7" fill="#221d52" stroke="{INK}" stroke-width="5"/><rect x="180" y="422" width="56" height="12" rx="4" fill="{ROSE}"/><path d="M200 382h16" stroke="{TAPE}" stroke-width="4" stroke-linecap="round"/>'
+            f'<polygon points="{star_points(195, 404, 9.5, 4.6)}" fill="{GOLD}"/><path d="M209 395v18M217 412v-9c1-4 5-5 7-2M229 395l5 9l-5 9" transform="translate(-3 0)" fill="none" stroke="{CYAN}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>')
+    jaw = "M143 176C138 214 140 244 152 266C162 284 182 304 214 306C246 304 268 284 278 266C290 244 292 214 287 176C282 124 148 124 143 176Z"
+    face = (f'<path d="M140 206C126 200 121 218 127 233C131 245 140 249 147 243M290 206C304 200 309 218 303 233C299 245 290 249 283 243" fill="{SKIN}" stroke="{INK}" stroke-width="5" stroke-linecap="round"/><path d="M133 216c4 3 6 9 6 15M297 216c-4 3-6 9-6 15" fill="none" stroke="{SHADE}" stroke-width="3.4" stroke-linecap="round"/>'
+            f'<path d="{jaw}" fill="{SKIN}"/>'
+            # short beard along the jaw: a soft shadow, a darker chin, and a scatter of stubble
+            f'<g clip-path="url(#av-face)"><path d="M136 222C146 236 150 252 160 262C172 262 184 250 214 250C244 250 256 262 268 262C278 252 284 236 294 222V312H136Z" fill="#5d4336" opacity=".42"/>'
+            f'<path d="M190 286C200 280 230 280 240 286C236 302 194 302 190 286Z" fill="#3a2a25" opacity=".55"/>'
+            + "".join(f'<circle cx="{x}" cy="{y}" r="1.3" fill="#2a1c1a" opacity=".6"/>' for x, y in ((154, 250), (161, 262), (170, 273), (181, 283), (166, 256), (176, 266), (187, 276), (276, 250), (269, 262), (260, 273), (249, 283), (264, 256), (254, 266), (243, 276), (150, 238), (280, 238), (200, 293), (214, 296), (229, 293)))
+            + f'</g><path d="{jaw}" fill="none" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
+            f'<ellipse cx="165" cy="240" rx="12" ry="6.5" fill="{BLUSH}" opacity=".34"/><ellipse cx="265" cy="240" rx="12" ry="6.5" fill="{BLUSH}" opacity=".34"/>'
+            + eye(185, -1) + eye(245, 1) +
+            f'<g class="brow"><path d="M162 194C172 184 192 183 205 191C192 190 176 191 164 198Z" fill="{HAIR}" stroke="{HAIR}" stroke-width="5" stroke-linejoin="round"/></g><path d="M268 194C258 184 238 183 225 191C238 190 254 191 266 198Z" fill="{HAIR}" stroke="{HAIR}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<path d="M213 212C212 224 203 233 206 240C210 246 219 246 225 241" fill="none" stroke="{INK}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>'
+            # moustache, then the smile
+            f'<path d="M185 260C192 250 206 249 214 253C222 249 238 250 245 260C236 257 224 257 214 259C205 257 194 257 185 260Z" fill="#241a1c"/>'
+            f'<path d="M190 268C202 281 228 281 240 267" fill="none" stroke="{INK}" stroke-width="4.8" stroke-linecap="round"/><path d="M195 271C206 278 225 278 236 270C231 285 201 286 195 271Z" fill="#fff" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
+    # short at the sides, full on top and swept across from a parting on the left of the picture
+    hair = (f'<path d="M140 212C134 194 132 172 140 152C138 116 172 88 214 88C262 84 298 112 294 156C300 176 296 196 290 212C286 200 285 188 283 176C281 168 278 162 273 157C262 163 246 161 236 154C214 160 186 156 168 145C162 152 154 156 150 164C146 178 145 196 140 212Z" fill="{HAIR}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
+            f'<path d="M162 142C158 110 186 82 226 84C262 82 292 98 296 128C300 148 288 160 273 157C262 164 244 160 234 153C212 160 184 156 162 142Z" fill="{HAIR}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<path d="M176 126C188 104 216 96 246 99M192 136C208 118 238 112 268 118M218 142C234 132 256 130 278 138" fill="none" stroke="{SHINE}" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
+            f'<path d="M147 172l-3 26M284 172l3 26" stroke="{HAIR2}" stroke-width="6" stroke-linecap="round"/>')
     lens = "M150 112C150 102 158 98 170 98H206C212 98 215 104 219 104C223 104 226 98 232 98H262C274 98 282 102 282 112V134C282 146 274 151 262 151H238C228 151 226 140 217 140C208 140 206 151 196 151H170C158 151 150 146 150 134Z"
     goggles = (f'<g class="goggles"><path d="M150 122C142 122 136 128 131 136M282 122C290 122 296 128 301 136" fill="none" stroke="{INK}" stroke-width="13" stroke-linecap="round"/><path d="M150 122C142 122 136 128 131 136M282 122C290 122 296 128 301 136" fill="none" stroke="{GOLD}" stroke-width="6" stroke-linecap="round"/>'
                f'<path d="{lens}" fill="url(#av-lens)" stroke="{INK}" stroke-width="13" stroke-linejoin="round"/><path d="{lens}" fill="none" stroke="{GOLD}" stroke-width="5.6" stroke-linejoin="round"/>'
                f'<g clip-path="url(#av-lenses)"><path class="glint" d="M172 92L152 158H170L190 92ZM198 92L178 158H185L205 92Z" fill="#fff" opacity=".7"/></g></g>')
-    arm = (f'<g class="arm"><path d="M322 446C322 400 330 366 342 338L386 348C390 382 392 412 388 446Z" fill="{HOOD}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/><path d="M370 374C374 402 376 422 374 446H388C392 410 390 382 386 348L372 346Z" fill="{HOOD2}"/>'
-           f'<path d="M337 342C352 332 378 336 391 348L387 364C374 352 350 350 335 359Z" fill="{HOOD3}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+    arm = (f'<g class="arm"><path d="M322 446C322 400 330 366 342 338L386 348C390 382 392 412 388 446Z" fill="{NAVY}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/><path d="M370 374C374 402 376 422 374 446H388C392 410 390 382 386 348L372 346Z" fill="{NAVY2}"/>'
+           f'<path d="M337 342C352 332 378 336 391 348L387 364C374 352 350 350 335 359Z" fill="{GREEN}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
            # a hand with one finger up, thumb across the folded ones
            f'<path d="M344 340C336 326 332 308 336 294L334 252C333 237 354 235 355 250L358 278C364 270 376 272 378 282C386 280 393 286 392 296C398 298 401 304 399 312C396 326 390 338 384 344C372 338 358 336 344 340Z" fill="{SKIN}" stroke="{INK}" stroke-width="5.4" stroke-linejoin="round"/>'
            f'<path d="M359 280V298M378 284V300M392 298L388 310" fill="none" stroke="{INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M337 300C334 312 342 322 356 320C368 322 376 316 375 308C373 301 364 301 356 304C348 306 342 304 337 300Z" fill="{SKIN}" stroke="{INK}" stroke-width="4.4" stroke-linejoin="round"/>'
            f'<path d="M339 247C339 240 349 239 350 246L350 251L339 252Z" fill="#f0c4a0"/>{atom()}</g>')
     style = re.sub(r"(^|[}\n])\.(?!cool)", r"\1.avi .", STYLE).replace(".cool ", ".avi.cool ").replace("{*{", "{.avi *{")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" class="avi" viewBox="0 0 440 440" role="img" aria-labelledby="st sd"><title id="st">Avirup</title>'
-            f'<desc id="sd">Cartoon of a young physicist with short dark hair and laser goggles, in a violet hoodie, with a small star on his shoulder and a Rydberg atom above his finger.</desc>'
-            f'<style>{style}</style><defs><clipPath id="av-disc"><circle cx="220" cy="226" r="190"/></clipPath><clipPath id="av-body"><path d="M0 0H440V226H410A190 190 0 0 1 30 226H0Z"/></clipPath><clipPath id="av-lenses"><path d="{lens}"/></clipPath>'
+            f'<desc id="sd">Cartoon of a young physicist with swept black hair and a short beard, in a navy blazer and cream sweater with a conference badge, a small star on his shoulder and a Rydberg atom above his finger.</desc>'
+            f'<style>{style}</style><defs><clipPath id="av-disc"><circle cx="220" cy="226" r="190"/></clipPath><clipPath id="av-body"><path d="M0 0H440V226H410A190 190 0 0 1 30 226H0Z"/></clipPath><clipPath id="av-face"><path d="{jaw}"/></clipPath><clipPath id="av-lenses"><path d="{lens}"/></clipPath>'
             f'<radialGradient id="av-glow" cx="50%" cy="48%"><stop offset="0" stop-color="{ROSE}" stop-opacity=".45"/><stop offset=".55" stop-color="{CYAN}" stop-opacity=".2"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></radialGradient>'
             f'<linearGradient id="av-lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{LIME}" stop-opacity=".86"/><stop offset=".55" stop-color="#2c9a6c" stop-opacity=".76"/><stop offset="1" stop-color="{CYAN}" stop-opacity=".72"/></linearGradient>'
             f'<linearGradient id="av-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{CYAN}"/><stop offset=".5" stop-color="{ROSE}"/><stop offset="1" stop-color="{GOLD}"/></linearGradient></defs>'
-            f'{bg}<g clip-path="url(#av-body)"><g class="who">{hood_back}{body}<g class="head">{face}{hair}{goggles}</g>{star()}</g>{arm}</g></svg>')
+            f'{bg}<g clip-path="url(#av-body)"><g class="who">{body}<g class="head">{face}{hair}{goggles}</g>{star()}</g>{arm}</g></svg>')
 
 
 if __name__ == "__main__":

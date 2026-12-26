@@ -29,25 +29,36 @@
 
   /* How much each thread counts, by ranking profile. */
   const WEIGHTS = {
-    quantum: { memory: 1, eit: 1, rydberg: 0.95, optics: 0.8, computing: 0.55, astroml: 0.5, stars: 0.3 },
-    "astro-ml": { astroml: 1, stars: 0.8, memory: 0.45, eit: 0.45, rydberg: 0.45, optics: 0.35, computing: 0.35 },
+    balanced: { astroml: 1, spectra: 1, trust: 0.9, stars: 0.6, memory: 1, eit: 1, rydberg: 0.95, optics: 0.7, computing: 0.45 },
+    quantum: { memory: 1, eit: 1, rydberg: 0.95, optics: 0.8, computing: 0.55, astroml: 0.5, spectra: 0.5, trust: 0.45, stars: 0.3 },
+    "astro-ml": { astroml: 1, spectra: 1, trust: 0.9, stars: 0.7, memory: 0.45, eit: 0.45, rydberg: 0.45, optics: 0.35, computing: 0.35 },
   };
   const KINDS = [["all", "Everything"], ["paper", "Preprints"], ["journal", "Journal papers"], ["news", "News"], ["saved", "Reading list"]];
   const KIND = { paper: "Preprint", journal: "Journal", news: "News" };
   const CLOSE = 0.55;
 
-  const S = { data: null, failed: false, items: [], profile: "quantum", kind: "all", thread: "", q: "", sort: "foryou", fresh: false, shown: 25, open: new Set(),
+  const S = { data: null, failed: false, items: [], profile: "balanced", side: "all", kind: "all", thread: "", q: "", sort: "foryou", fresh: false, shown: 25, open: new Set(),
     saved: store.get("saved", {}), seen: null, newIds: new Set(), bound: false };
 
-  const weights = () => WEIGHTS[S.profile] || WEIGHTS.quantum;
+  const weights = () => WEIGHTS[S.profile] || WEIGHTS.balanced;
   const threadOrder = () => Object.keys((S.data || {}).threads || weights()).sort((a, b) => (weights()[b] || 0) - (weights()[a] || 0));
   const label = (t) => ((S.data || {}).threads || {})[t] || t;
   const worth = (i) => 40 * Math.max(0, ...i.threads.map((t) => weights()[t] || 0)) + 40 * Math.min(1, i.mine || 0) + 20 * Math.max(0, 1 - age(i.date) / 30);
   const byDate = (a, b) => b.date.localeCompare(a.date) || (b.mine || 0) - (a.mine || 0);
   const SORTS = { foryou: (a, b) => worth(b) - worth(a) || byDate(a, b), newest: byDate, mine: (a, b) => (b.mine || 0) - (a.mine || 0) || byDate(a, b) };
 
+  /* The two halves of his work. In "For you" they take turns, each best first. */
+  const starThreads = () => new Set((((S.data || {}).sides || {}).stars) || ["astroml", "spectra", "trust", "stars"]);
+  const sideOf = (i) => (i.threads.some((t) => starThreads().has(t)) ? "stars" : "quantum");
+  function turns(list) {
+    const a = list.filter((i) => sideOf(i) === "stars"), b = list.filter((i) => sideOf(i) === "quantum"), out = [];
+    for (let k = 0; k < Math.max(a.length, b.length); k++) { if (a[k]) out.push(a[k]); if (b[k]) out.push(b[k]); }
+    return out;
+  }
+
   /* The reading list keeps its own copy of each item, so it survives the item ageing out of the feeds. */
-  const pool = () => (S.kind === "saved" ? Object.values(S.saved) : S.items);
+  const pool = () => (S.kind === "saved" ? Object.values(S.saved) : S.items.filter((i) => S.side === "all" || sideOf(i) === S.side));
+  const pool0 = () => S.items.filter((i) => S.side === "all" || sideOf(i) === S.side);
   const hay = (i) => i._h || (i._h = [i.title, i.authors, i.summary, i.source, ...i.threads.map(label)].join(" ").toLowerCase());
   const passes = (i, skip) => (S.kind === "all" || S.kind === "saved" || i.kind === S.kind) && (skip === "thread" || !S.thread || i.threads.includes(S.thread)) &&
     (!S.fresh || S.newIds.has(i.id)) && (!S.q || S.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay(i).includes(w)));
@@ -84,7 +95,7 @@
     if ((i.mine || 0) >= CLOSE) B.push('<span class="b close">Close to your papers</span>');
     B.push(...i.threads.slice(0, 3).map((t) => `<button class="topic" data-thread="${esc(t)}" title="Show only this topic">${esc(label(t))}</button>`));
     const text = tex(i.summary);
-    return `<article class="paper k-${esc(i.kind)}" data-rid="${esc(i.id)}">
+    return `<article class="paper ${sideOf(i)} k-${esc(i.kind)}" data-rid="${esc(i.id)}">
       <p class="src"><span class="kind">${esc(KIND[i.kind] || i.kind)}</span><span>${esc(i.source.replace(/^arXiv · /, "arXiv, "))}</span><span>${esc(when(i.date))}</span></p>
       <h3><a href="${href(i.url)}" target="_blank" rel="noopener">${esc(tex(i.title))}</a></h3>
       ${i.authors ? `<p class="authors">${esc(i.authors)}</p>` : ""}
@@ -115,14 +126,14 @@
       return;
     }
     $("#rsub").textContent = summaryLine();
-    const nSaved = Object.keys(S.saved).length, inKind = (k) => (k === "saved" ? nSaved : S.items.filter((i) => k === "all" || i.kind === k).length);
+    const nSaved = Object.keys(S.saved).length, inKind = (k) => (k === "saved" ? nSaved : pool0().filter((i) => k === "all" || i.kind === k).length);
     $("#rkinds").innerHTML = KINDS.map(([k, l]) => `<button data-rkind="${k}" aria-pressed="${S.kind === k}">${l} <small>${inKind(k)}</small></button>`).join("") +
       (S.newIds.size ? `<button data-ract="fresh" aria-pressed="${S.fresh}">New since last visit <small>${S.newIds.size}</small></button>` : "");
     const base = pool().filter((i) => passes(i, "thread"));
     $("#rthreads").innerHTML = `<button data-thread="" aria-pressed="${!S.thread}">All topics <small>${base.length}</small></button>` +
       threadOrder().map((t) => [t, base.filter((i) => i.threads.includes(t)).length]).filter(([t, n]) => n || S.thread === t)
         .map(([t, n]) => `<button data-thread="${esc(t)}" aria-pressed="${S.thread === t}">${esc(label(t))} <small>${n}</small></button>`).join("");
-    const list = pool().filter((i) => passes(i)).sort(SORTS[S.sort] || SORTS.foryou);
+    const sorted = pool().filter((i) => passes(i)).sort(SORTS[S.sort] || SORTS.foryou), list = S.sort === "foryou" && S.side === "all" && S.profile === "balanced" && !S.thread ? turns(sorted) : sorted;
     $("#rcountline").textContent = `${plural(list.length, "item")}${S.q ? ` matching “${S.q}”` : ""}`;
     $("#rlist").innerHTML = list.slice(0, S.shown).map(card).join("") || `<p class="empty">${S.kind === "saved" && !nSaved ? "Nothing saved yet. Press ☆ Save on anything you want to read later." : "Nothing matches. Choose “All topics” or shorten the search."}</p>`;
     $("#rmore").hidden = list.length <= S.shown;
@@ -186,7 +197,9 @@
 
   window.Research = {
     load, render, healthHTML,
-    setProfile(id) { S.profile = WEIGHTS[id] ? id : "quantum"; },
+    setProfile(id) { S.profile = WEIGHTS[id] ? id : "balanced"; },
+    setSide(k) { if (S.side !== k) { S.side = k; S.thread = ""; S.shown = 25; } },
+    sideCount: (k) => S.items.filter((i) => age(i.date) <= 7 && sideOf(i) === k).length,
     newCount: () => S.newIds.size,
     weekCount: () => S.items.filter((i) => age(i.date) <= 7).length,
     focus: () => $("#rq").focus(),

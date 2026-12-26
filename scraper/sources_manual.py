@@ -32,8 +32,8 @@ def _kind(text):
     return next((v for k, v in KIND_WORDS.items() if k in t), None)
 
 
-def _pinned(title, url, source, org, location, deadline, notes, kind=None, extra=None):
-    hints = {"keep_untagged": True, "topics": ["qinfo.general"]}
+def _pinned(title, url, source, org, location, deadline, notes, kind=None, extra=None, topics=None):
+    hints = {"keep_untagged": True, "topics": topics or ["phys.general"]}
     if kind:
         hints["kind"] = kind
     j = posting(title, url, source, org=org, location=location, description=notes or "",
@@ -52,7 +52,7 @@ def fetch_watchlist(path=WATCHLIST):
         if not e.get("title") or not e.get("url"):
             continue
         out.append(_pinned(e["title"], e["url"], "Watchlist", e.get("org", ""), e.get("location", ""),
-                           e.get("deadline"), e.get("notes", ""), _kind(e.get("kind"))))
+                           e.get("deadline"), e.get("notes", ""), _kind(e.get("kind")), topics=e.get("topics")))
     return out
 
 

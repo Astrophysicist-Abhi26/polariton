@@ -51,6 +51,20 @@ def test_off_topic_is_dropped():
         assert not c(t, d)["relevant"], t
 
 
+def test_neighbouring_fields_need_something_close_in_the_title():
+    for t in ("Postdoctoral positions in String Theory", "Postdoc in Particle Theory", "Postdoc in theoretical cosmology", "Postdoctoral position in quantum gravity", "Postdoc: weak lensing and galaxy clusters"):
+        assert not c(t, "Quantum information, entanglement, qubits, astronomy and machine learning.")["relevant"], t
+    for t in ("Postdoc in simulation-based inference for cosmology", "Postdoctoral Position in Particle Theory and Quantum Simulation", "Machine learning for astronomy and cosmology: postdoc"):
+        assert c(t, "Astronomy.")["relevant"], t
+
+
+def test_his_phd_topic_is_recognised():
+    j = c("Machine Learning and Young Stars: Postdoctoral Research Fellow", "Stellar parameters with simulation-based inference.")
+    assert {"astroml.ml", "astro.stellar"} <= set(j["topics"]) and j["relevant"]
+    assert "astro.stellar" in c("4MOST Postdoctoral Fellow")["topics"]
+    assert "ml.sci" in c("Postdoc in scientific machine learning")["topics"] and c("Postdoc in scientific machine learning")["relevant"]
+
+
 def test_company_boards_keep_only_junior_research():
     assert c("Quantum Research Intern", "Neutral-atom quantum computing. For PhD students.", "QuEra", "Boston, MA", sector="quantum")["relevant"]
     assert c("Postdoctoral Researcher, Neutral Atoms", "Rydberg gates.", "QuEra", "Boston, MA", sector="quantum")["relevant"]

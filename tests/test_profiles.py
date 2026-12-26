@@ -30,6 +30,7 @@ def test_rankings_do_what_they_say():
     _, pr = P.load()
     j = items()
     s = {pid: [P.score(x, p)[0] for x in j] for pid, p in pr.items()}
+    assert abs(s["balanced"][0] - s["balanced"][4]) <= 8 and min(s["balanced"][0], s["balanced"][4]) > 75       # a quantum-memory post and a stellar-spectra post count the same
     assert s["quantum"][0] > 80 and s["quantum"][0] > s["quantum"][3] and s["quantum"][0] > s["quantum"][2]
     assert s["astro-ml"][4] > s["astro-ml"][0]                          # the switch really does re-rank
     assert s["postdoc-only"][0] > 80 > s["postdoc-only"][1]
