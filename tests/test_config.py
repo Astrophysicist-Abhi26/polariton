@@ -73,9 +73,10 @@ def test_the_public_page_gives_only_a_first_name():
 def test_no_contact_details_or_marks_in_the_repository():
     root = os.path.join(SC, "..")
     for base, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__", "fixtures", "build")]
+        # "cache", jobs.json and news.json are downloaded public data that the daily run holds but never commits
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__", "fixtures", "build", "cache")]
         for f in files:
-            if f == os.path.basename(__file__) or not f.endswith((".py", ".yaml", ".yml", ".txt", ".md", ".html", ".js", ".json", ".svg")):
+            if f in (os.path.basename(__file__), "jobs.json", "news.json") or not f.endswith((".py", ".yaml", ".yml", ".txt", ".md", ".html", ".js", ".json", ".svg")):
                 continue
             text = open(os.path.join(base, f), encoding="utf-8").read()
             assert not re.search(r"\bCGPA\b|TOEFL iBT|\+91[ -]?\d{5}|[\w.]+@(gmail|students|bose)\.|arxiv\.org/abs/\d|doi\.org/10\.", text), f
