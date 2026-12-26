@@ -1,0 +1,80 @@
+# Polariton: institute notice pages, read by the generic extractor (sources_web.py).
+# An item is kept when a link and its block look like a job notice.
+# Test:  python scraper/doctor.py --only RRI
+sources:
+- name: IISc Bengaluru, contract and project staff
+  url: https://www.iisc.ac.in/careers/contract-project-staff
+  group: India
+  org: Indian Institute of Science (IISc)
+  location: Bengaluru, India
+  country: IN
+  title_cells: 2
+  skip_if: \bClosed\b
+  min_expected: 0
+  verified: 2026-11 — runs daily in Filament; only physics posts are kept here
+  include: quantum|physic|astro|photon|optic|atom
+  topics:
+  - phys.general
+- name: RRI Bengaluru, openings
+  url: https://www.rri.res.in/careers/regular-other-openings
+  group: India
+  org: Raman Research Institute (RRI)
+  location: Bengaluru, India
+  country: IN
+  topics:
+  - qinfo.general
+  keep_untagged: true
+  exclude: clerk|driver|security|canteen|administrat|tender|accounts|consultant|communicator|officer|library|medical|hindi|ERP|civil|\bSCM\b
+  min_expected: 0
+  verified: 2026-12 — the same page runs in Filament; here the quantum posts are kept
+- name: PRL Ahmedabad, advertisements
+  url: https://www.prl.res.in/prl-eng/advertisement
+  group: India
+  org: Physical Research Laboratory (PRL)
+  location: Ahmedabad, India
+  country: IN
+  topics:
+  - phys.general
+  keep_untagged: true
+  href_filter: websitedocs/
+  url_date_days: 60
+  exclude: clerk|driver|security|canteen|administrat|tender|accounts|consultant|communicator|officer|library|medical|hindi|ERP|civil|GMDC|homeopath|allopath|skill test|result|shortlist
+  min_expected: 0
+  verified: 2026-12 — page read; it gives no closing dates, so only notices from the last 60 days are kept
+- name: IIA Bengaluru, job openings
+  url: https://www.iiap.res.in/iia_jobs/
+  group: India
+  org: Indian Institute of Astrophysics (IIA)
+  location: Bengaluru, India
+  country: IN
+  topics:
+  - astro.general
+  keep_untagged: true
+  exclude: clerk|driver|security|canteen|administrat|tender|accounts|consultant|communicator|officer|library|medical|hindi|ERP|civil
+  min_expected: 0
+  verified: 2026-12 — page read; only office posts open in December. The fellowship rounds are under Programmes
+- name: ARIES Nainital, announcements
+  url: https://aries.res.in/announcement
+  group: India
+  org: Aryabhatta Research Institute of Observational Sciences (ARIES)
+  location: Nainital, India
+  country: IN
+  topics:
+  - astro.general
+  include: post-?doc|project|research|fellow|JRF|SRF|trainee|intern|visiting
+  keep_untagged: true
+  min_expected: 0
+  verified: partly — board read every day by Event Horizon 2.0 for its meetings
+- name: IUCAA Pune, opportunities
+  url: https://www.iucaa.in/en/opportunities
+  group: India
+  org: Inter-University Centre for Astronomy and Astrophysics (IUCAA)
+  location: Pune, India
+  country: IN
+  topics:
+  - astro.general
+  keep_untagged: true
+  exclude: administrat|assistant hindi|purchase|personnel|receptionist|xerox|creche|personal assistant
+  min_expected: 0
+  verified: no — page read in Dec 2026, but its security certificate comes from an authority missing from the standard trust list, so it is not read until that changes. IUCAA posts still arrive through
+    the ASI register

@@ -1,0 +1,91 @@
+# Polariton: job boards and feeds. One entry = one source = one line in the site's "Sources" tab.
+#
+# type
+#   inspire_jobs    INSPIRE's public JSON API
+#   asi             Astronomical Society of India job register
+#   ajo             AcademicJobsOnline lists
+#   rss             RSS or Atom feed. parser = madgex | mpg | labelled | hyperspace | wordpress | generic
+#                   A URL containing {q} is fetched once per `queries` entry.
+#   links           a page listing links to job pages; href = regex for those links
+#
+# min_expected  the Sources tab turns amber below this many postings.  enabled: false  parks a source.
+# FindAPhD, EURAXESS, Academic Positions and LinkedIn do not want automated readers: see "Search elsewhere".
+sources:
+- name: Quantiki PhD positions
+  type: links
+  group: Quantum boards
+  url: https://www.quantiki.org/job-type/phd
+  href: quantiki\.org/position/[^/?#]+
+  topics: [qinfo.general]
+  min_expected: 3
+  verified: 2026-12 — list read through a stored copy; first run confirms it
+- name: INSPIRE jobs (quantum physics)
+  type: inspire_jobs
+  group: Quantum boards
+  url: https://inspirehep.net/jobs
+  query: "status:open and arxiv_categories:quant-ph"
+  topics: [qinfo.general]
+  min_expected: 10
+  verified: partly — the same API runs daily in Filament, with another category
+- name: INSPIRE jobs (astrophysics)
+  type: inspire_jobs
+  group: Astronomy boards
+  url: https://inspirehep.net/jobs
+  topics: [astro.general]
+  min_expected: 40
+  verified: 2026-12 — runs daily in Filament
+- name: Astronomical Society of India job register
+  type: asi
+  group: India
+  url: https://astron-soc.in/list-of-jobs
+  country: IN
+  topics: [astro.general]
+  min_expected: 2
+  verified: 2026-12 — runs daily in Filament
+- name: Nature Careers
+  type: rss
+  parser: madgex
+  group: Science boards
+  url: https://www.nature.com/naturecareers/jobsrss/?keywords={q}
+  queries: [PhD quantum optics, PhD quantum information, PhD Rydberg atoms, PhD quantum memory, PhD cold atoms, PhD quantum computing, PhD photonics quantum, PhD machine learning astronomy, research assistant quantum]
+  min_expected: 10
+  verified: 2026-11 — the feed runs daily in Chrysalis, Filament and Polariton with other keywords
+- name: Science Careers (AAAS)
+  type: rss
+  parser: madgex
+  group: Science boards
+  url: https://jobs.sciencecareers.org/jobsrss/?keywords={q}
+  queries: [quantum PhD, quantum optics, astrophysics PhD]
+  min_expected: 1
+  verified: 2026-11 — the same feed runs in Polariton
+- name: Times Higher Education Jobs
+  type: rss
+  parser: madgex
+  group: Science boards
+  url: https://www.timeshighereducation.com/unijobs/jobsrss/?keywords={q}
+  queries: [PhD quantum, quantum optics studentship, PhD astrophysics]
+  min_expected: 1
+  verified: 2026-11 — the same feed runs in Polariton
+- name: Max Planck Society
+  type: rss
+  parser: mpg
+  group: Science boards
+  url: https://www.mpg.de/feeds/jobs.rss
+  country: DE
+  sector: academic
+  min_expected: 3
+  verified: 2026-12 — the same feed runs daily in Chrysalis
+- name: HyperSpace@GU (gravity and cosmology)
+  type: rss
+  parser: hyperspace
+  group: Astronomy boards
+  url: https://hyperspace.uni-frankfurt.de/category/jobs/feed/
+  topics: [astro.general]
+  min_expected: 1
+  verified: 2026-12 — runs daily in Filament
+- name: AcademicJobsOnline, astronomy and astrophysics
+  type: ajo
+  group: Astronomy boards
+  url: https://academicjobsonline.org/ajo/Astronomy%20and%20Astrophysics
+  min_expected: 5
+  verified: 2026-12 — runs daily in Filament

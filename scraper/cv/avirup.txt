@@ -1,0 +1,12 @@
+Research profile used to rank openings, events and new papers. No contact details.
+
+Quantum computation, quantum optics and the foundations of quantum theory. Quantum memory and quantum random access memory
+(QRAM). Rydberg atoms, Rydberg blockade and Rydberg gates. Electromagnetically induced transparency (EIT). Dark-state
+polaritons, standing-wave control fields, atomic ensembles and solid-state media. Photon-photon interaction. Slow light,
+stored light, quantum state storage, photonic data storage, light-matter interaction, atom-photon interfaces, neutral atoms,
+quantum gates, quantum information, quantum networks and repeaters.
+
+Machine learning for astrophysics: determination of stellar fundamental parameters (effective temperature, surface
+gravity, metallicity) from stellar spectra with Bayesian neural networks, compared with deterministic artificial and
+convolutional neural networks. Uncertainty quantification. Magnetohydrodynamics, Wigner function formulations,
+relativistic quantum fluids. Python, Qiskit, TensorFlow, Keras, PyTorch, scikit-learn, MATLAB, Mathematica, C.

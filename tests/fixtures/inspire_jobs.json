@@ -1,0 +1,62 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "created": "2026-12-20T10:00:00",
+    "metadata": {
+     "position": "PhD position in quantum memory with cold atoms",
+     "control_number": 1,
+     "ranks": [
+      "PHD"
+     ],
+     "regions": [
+      "Europe"
+     ],
+     "deadline_date": "2027-02-01",
+     "institutions": [
+      {
+       "value": "Vienna, Tech. U."
+      }
+     ],
+     "description": "<p>Electromagnetically induced transparency and stored light in a cold atomic ensemble. A Master's degree is required.</p>"
+    }
+   },
+   {
+    "created": "2026-12-18T10:00:00",
+    "metadata": {
+     "position": "PhD studentship: machine learning for stellar spectra",
+     "control_number": 2,
+     "ranks": [
+      "PHD"
+     ],
+     "regions": [
+      "Europe"
+     ],
+     "deadline_date": "2027-01-20",
+     "institutions": [
+      {
+       "value": "Uppsala U."
+      }
+     ],
+     "description": "<p>Bayesian neural networks to infer effective temperature and metallicity of stars.</p>"
+    }
+   },
+   {
+    "created": "2026-12-10T10:00:00",
+    "metadata": {
+     "position": "Postdoc in high energy phenomenology",
+     "control_number": 3,
+     "ranks": [
+      "POSTDOC"
+     ],
+     "institutions": [
+      {
+       "value": "CERN"
+      }
+     ],
+     "description": "Collider physics."
+    }
+   }
+  ]
+ }
+}

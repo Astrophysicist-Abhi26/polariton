@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>arXiv Query</title>
+<entry><id>http://arxiv.org/abs/2612.00001v2</id><title>Stored light in a Rydberg-blockaded $\Lambda$-type ensemble as a quantum memory</title><published>2026-12-24T18:00:00Z</published>
+<summary>We study electromagnetically induced transparency in a cold Rydberg ensemble and store a single photon as a dark-state polariton under a standing-wave control field. Sample text for testing.</summary>
+<author><name>A. Sample</name></author><author><name>B. Example</name></author><link href="http://arxiv.org/abs/2612.00001v2" rel="alternate" type="text/html"/></entry>
+<entry><id>http://arxiv.org/abs/2612.00002v1</id><title>Bayesian neural networks for effective temperature and metallicity from stellar spectra</title><published>2026-12-22T18:00:00Z</published>
+<summary>A deep learning estimate of stellar parameters with calibrated uncertainties from low-resolution stellar spectra. Sample text for testing.</summary>
+<author><name>C. Sample</name></author><link href="http://arxiv.org/abs/2612.00002v1" rel="alternate" type="text/html"/></entry>
+<entry><id>http://arxiv.org/api/errors#bad</id><title>Error</title><summary>not a paper</summary></entry>
+</feed>

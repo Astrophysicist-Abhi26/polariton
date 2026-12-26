@@ -1,0 +1,49 @@
+# Polariton: the "Latest research" window. One entry = one feed.
+#
+# kind    paper (new preprints) | journal (published articles) | news (research news)
+# type    arxiv (the public arXiv API; `query` uses its search syntax) | rss (RSS, RDF or Atom)
+# thread  always file this feed's items under this thread
+# match   broad feeds keep only items whose title or text matches this (the lists under `match:`)
+#
+# Threads are decided in news.py: memory, eit, rydberg, optics, computing, astroml, stars.
+
+keep_days: {paper: 45, journal: 45, news: 21}
+limit: {paper: 260, journal: 160, news: 110}
+
+match:
+  quantum: "quantum memor|QRAM|rydberg|electromagnetically[- ]induced transparency|polariton|slow light|photon|qubit|quantum (comput|optic|network|information|gate|repeater|simulat|sens)|neutral[- ]atom|cold atom|ultracold|optical tweezer|atom array|entangle"
+  astro: "stellar|\\bstars?\\b|exoplanet|spectr|asteroseism|machine learning|neural network|deep learning|artificial intelligence|\\bAI\\b|\\bGaia\\b"
+
+sources:
+  # ── preprints ────────────────────────────────────────────────────────────
+  - {name: "arXiv · quantum memory and QRAM", kind: paper, type: arxiv, thread: memory, max: 30,
+     query: 'cat:quant-ph AND (all:"quantum memory" OR all:"quantum random access memory" OR all:"optical memory")'}
+  - {name: "arXiv · Rydberg atoms", kind: paper, type: arxiv, thread: rydberg, max: 40,
+     query: '(cat:quant-ph OR cat:physics.atom-ph) AND all:Rydberg'}
+  - {name: "arXiv · EIT, slow light and polaritons", kind: paper, type: arxiv, thread: eit, max: 30,
+     query: '(cat:quant-ph OR cat:physics.atom-ph OR cat:physics.optics) AND (all:"electromagnetically induced transparency" OR all:"dark-state polariton" OR all:"slow light" OR all:"stored light")'}
+  - {name: "arXiv · photon gates and quantum networks", kind: paper, type: arxiv, thread: optics, max: 25,
+     query: 'cat:quant-ph AND (all:"photon-photon" OR all:"quantum repeater" OR all:"single-photon nonlinearity")'}
+  - {name: "arXiv · neutral-atom quantum computing", kind: paper, type: arxiv, thread: computing, max: 25,
+     query: 'cat:quant-ph AND (all:"neutral atom" OR all:"atom array" OR all:"Rydberg gate")'}
+  - {name: "arXiv · machine learning for stars", kind: paper, type: arxiv, thread: astroml, max: 40,
+     query: '(cat:astro-ph.SR OR cat:astro-ph.IM OR cat:astro-ph.GA OR cat:astro-ph.EP) AND (all:"machine learning" OR all:"neural network" OR all:"deep learning") AND (all:stellar OR all:"stellar parameters" OR all:spectra)'}
+
+  # ── journals ─────────────────────────────────────────────────────────────
+  - {name: PRX Quantum, kind: journal, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/prxquantum.xml"}
+  - {name: Physical Review Letters, kind: journal, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/prl.xml"}
+  - {name: Physical Review A, kind: journal, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/pra.xml"}
+  - {name: Quantum, kind: journal, type: rss, match: quantum, url: "https://quantum-journal.org/feed/"}
+  - {name: Nature Photonics, kind: journal, type: rss, match: quantum, url: "https://www.nature.com/nphoton.rss"}
+  - {name: Nature Physics, kind: journal, type: rss, match: quantum, url: "https://www.nature.com/nphys.rss"}
+  - {name: npj Quantum Information, kind: journal, type: rss, match: quantum, url: "https://www.nature.com/npjqi.rss"}
+  - {name: Nature Astronomy, kind: journal, type: rss, match: astro, url: "https://www.nature.com/natastron.rss"}
+
+  # ── news ─────────────────────────────────────────────────────────────────
+  - {name: APS Physics, kind: news, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/physics.xml"}
+  - {name: Phys.org quantum physics, kind: news, type: rss, match: quantum, url: "https://phys.org/rss-feed/physics-news/quantum-physics/"}
+  - {name: Physics World, kind: news, type: rss, match: quantum, url: "https://physicsworld.com/feed/"}
+  - {name: Quanta Magazine, kind: news, type: rss, match: quantum, url: "https://api.quantamagazine.org/feed/"}
+  - {name: The Quantum Insider, kind: news, type: rss, match: quantum, url: "https://thequantuminsider.com/feed/"}
+  - {name: AAS Nova, kind: news, type: rss, match: astro, thread: stars, url: "https://aasnova.org/feed/"}
+  - {name: Astrobites, kind: news, type: rss, match: astro, thread: stars, url: "https://astrobites.org/feed/"}

@@ -1,0 +1,33 @@
+{
+  "name": "Polariton: openings, events and research for Avirup",
+  "short_name": "Polariton",
+  "description": "PhD positions, meetings and the latest research in quantum memory, Rydberg atoms and AI for stars, updated every morning.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#100e2b",
+  "theme_color": "#100e2b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

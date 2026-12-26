@@ -1,0 +1,100 @@
+# Ranking profiles: one shared database of openings and events, ranked differently per profile.
+# The formula is at the top of scraper/profiles.py and mirrored in docs/score.js.
+# interests: taxonomy node -> weight 0-100 or a level name; the MOST SPECIFIC node listed wins.
+#   top 100 · very_high 85 · high 70 · medium 45 · low 20 · none 0 · avoid -40
+# now: bonus when the advert accepts a Master's or Bachelor's.  short: bonus when it lasts a year or less.
+
+default: quantum
+
+profiles:
+  quantum:
+    label: "Quantum first"
+    blurb: >-
+      PhD positions and meetings on quantum memory, QRAM, Rydberg blockade and EIT lead. Quantum optics and computing follow closely; AI for stars stays visible.
+    interests: &quantum
+      qmem: 92
+      qmem.memory: top
+      qmem.eit: top
+      qmem.network: 84
+      atoms.rydberg: top
+      atoms.neutral: 90
+      qopt.optics: 90
+      qinfo: 72
+      qinfo.computing: 80
+      qinfo.hardware: 66
+      qinfo.theory: 76
+      qinfo.general: 62
+      astroml: 46
+      astro: 26
+      astro.stellar: 36
+      ml: 30
+      phys: 16
+    cross_field: 0.18
+    kinds: {phd: 28, internship: 10, project: 8, fellowship: 12, scientist: -10, other: -8, school: 18, workshop: 12, conference: 10, programme: 8, talk: -4}
+    works: {hybrid: 4, wet: 4, dry: 4}
+    regions: {europe: 8, india: 6, north-america: 5, asia-pacific: 6, remote: 4, middle-east: 2, africa: 1, latin-america: 1}
+    now: 8
+    senior: -30
+    needs_phd: -60
+    visa: {sponsors: 6, restricted: -30}
+    cv: 22
+    search: &search
+      terms: ["PhD quantum memory", "PhD Rydberg atoms", "PhD quantum optics", "PhD neutral atom quantum computing", "PhD quantum information", "PhD electromagnetically induced transparency",
+              "PhD machine learning astronomy", "quantum research internship"]
+      places: ["Europe", "Germany", "United Kingdom", "Netherlands", "France", "Austria", "India", "Singapore", "Canada", "Australia", "United States", "Japan"]
+
+  astro-ml:
+    label: "Astro & ML first"
+    blurb: >-
+      The other half of the work: stellar parameters, Bayesian neural networks and AI in astronomy move to the top. Quantum sinks but stays.
+    interests:
+      astroml: top
+      astro: 70
+      astro.stellar: 94
+      astro.exoplanets: 72
+      astro.plasma: 58
+      ml: 62
+      qmem: 30
+      atoms: 26
+      qopt: 24
+      qinfo: 30
+      phys: 16
+    cross_field: 0.22
+    kinds: {phd: 28, internship: 10, project: 10, fellowship: 12, scientist: -10, other: -8, school: 18, workshop: 14, conference: 10, programme: 8, talk: -4}
+    regions: {europe: 8, india: 6, north-america: 5, asia-pacific: 6, remote: 4}
+    now: 8
+    senior: -30
+    needs_phd: -60
+    visa: {sponsors: 6, restricted: -30}
+    cv: 14
+    search:
+      terms: ["PhD machine learning astronomy", "PhD astroinformatics", "PhD stellar parameters", "PhD asteroseismology", "research assistant astronomy data"]
+      places: ["Europe", "Germany", "United Kingdom", "India", "Australia", "United States", "Canada", "Chile"]
+
+  phd-only:
+    label: "PhD positions only"
+    blurb: Doctoral positions rise and everything else sinks. Good for a weekly check.
+    interests: *quantum
+    cross_field: 0.18
+    kinds: {phd: 45, internship: -40, project: -35, fellowship: 0, scientist: -45, other: -40, school: -20, workshop: -25, conference: -25, programme: -20, talk: -40}
+    regions: {europe: 8, india: 6, north-america: 5, asia-pacific: 6}
+    senior: -30
+    needs_phd: -60
+    visa: {sponsors: 6, restricted: -35}
+    cv: 24
+    search: *search
+
+  before-phd:
+    label: "Before the PhD: schools, internships, posts"
+    blurb: For the months before a PhD starts. Schools, internships and research posts come first.
+    interests: *quantum
+    cross_field: 0.18
+    kinds: {phd: -25, internship: 36, project: 34, fellowship: 14, scientist: 0, other: 0, school: 32, workshop: 20, conference: 8, programme: 10, talk: -8}
+    regions: {india: 10, europe: 6, asia-pacific: 6, remote: 6}
+    now: 12
+    short: 10
+    senior: -35
+    needs_phd: -60
+    visa: {restricted: -30}
+    cv: 20
+    search: *search

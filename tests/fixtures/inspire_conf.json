@@ -1,0 +1,94 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "metadata": {
+     "titles": [
+      {
+       "title": "Quantum Light and Matter 2027"
+      }
+     ],
+     "opening_date": "2027-03-08",
+     "closing_date": "2027-03-12",
+     "control_number": 11,
+     "addresses": [
+      {
+       "cities": [
+        "Innsbruck"
+       ],
+       "country_code": "AT"
+      }
+     ],
+     "urls": [
+      {
+       "value": "https://example.org/qlm2027"
+      }
+     ],
+     "inspire_categories": [
+      {
+       "term": "Quantum Physics"
+      }
+     ],
+     "short_description": {
+      "value": "Quantum optics, Rydberg atoms and quantum memories."
+     }
+    }
+   },
+   {
+    "metadata": {
+     "titles": [
+      {
+       "title": "Machine learning for stellar astrophysics"
+      }
+     ],
+     "opening_date": "2027-04-05",
+     "closing_date": "2027-04-09",
+     "control_number": 12,
+     "addresses": [
+      {
+       "cities": [
+        "Garching"
+       ],
+       "country_code": "DE"
+      }
+     ],
+     "urls": [
+      {
+       "value": "https://example.org/mlstars"
+      }
+     ],
+     "inspire_categories": [
+      {
+       "term": "Astrophysics"
+      }
+     ]
+    }
+   },
+   {
+    "metadata": {
+     "titles": [
+      {
+       "title": "Lattice field theory"
+      }
+     ],
+     "opening_date": "2027-05-05",
+     "closing_date": "2027-05-09",
+     "control_number": 13,
+     "addresses": [
+      {
+       "cities": [
+        "Bonn"
+       ],
+       "country_code": "DE"
+      }
+     ],
+     "inspire_categories": [
+      {
+       "term": "Lattice"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

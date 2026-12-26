@@ -1,0 +1,76 @@
+import datetime as dt
+
+import yaml
+
+import news as N
+
+TODAY = "2026-12-26"
+
+
+def cfg():
+    with open(N.CONFIG, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def collect(previous=None):
+    return N.collect(cfg(), previous or {}, TODAY, pause=lambda s: None)
+
+
+def test_config():
+    d = cfg()
+    names = [s["name"] for s in d["sources"]]
+    assert len(names) == len(set(names))
+    for s in d["sources"]:
+        assert s["kind"] in N.SUMMARY and s["type"] in ("arxiv", "rss"), s["name"]
+        assert s["query"] if s["type"] == "arxiv" else s["url"].startswith("https://"), s["name"]
+        assert not s.get("thread") or s["thread"] in N.THREADS
+        assert not s.get("match") or s["match"] in d["match"]
+
+
+def test_threads():
+    assert N.threads("Stored light in a Rydberg ensemble", "electromagnetically induced transparency and a quantum memory")[:3] == ["memory", "eit", "rydberg"]
+    assert "astroml" in N.threads("Deep learning for stellar spectra", "neural networks estimate stellar parameters")
+    assert N.threads("A new recipe for bread", "flour and water") == []
+    assert N.threads("Untitled", "", "stars") == ["stars"]
+
+
+def test_collect_keeps_what_is_on_topic(fake_http):
+    items, health = collect()
+    assert items and all(i["threads"] and i["url"].startswith("http") and i["date"] <= TODAY for i in items)
+    assert len({i["id"] for i in items}) == len(items)                                 # one paper found by many searches is listed once
+    assert {i["kind"] for i in items} == {"paper", "journal", "news"}
+    assert not any("rheology" in (i["title"] + i["summary"]).lower() for i in items)
+    assert all(len(i["summary"]) <= N.SUMMARY[i["kind"]] + 1 for i in items)
+    assert all(0 <= i["mine"] <= 1 for i in items)
+    assert {h["status"] for h in health} <= {"ok", "empty"}
+
+
+def test_a_feed_that_fails_is_reported_and_keeps_its_items():
+    def down(src):
+        raise ValueError("not a feed")
+    old = {"id": "n-old", "kind": "news", "title": "Quantum memory", "url": "https://a.org/1", "source": "A", "authors": "", "summary": "",
+           "threads": ["memory"], "date": "2026-12-20", "first_seen": "2026-12-21"}
+    items, health = N.collect(cfg(), {"items": [old]}, TODAY, reader=down, pause=lambda s: None)
+    assert [i["id"] for i in items] == ["n-old"] and {h["status"] for h in health} == {"error"}
+
+
+def test_yesterdays_items_stay_until_they_age_out(fake_http):
+    old = {"id": "n-old", "kind": "journal", "title": "Quantum memory", "url": "https://a.org/1", "source": "A", "authors": "", "summary": "",
+           "threads": ["memory"], "date": "2026-12-20", "first_seen": "2026-12-21"}
+    stale = {**old, "id": "n-stale", "url": "https://a.org/2", "date": (dt.date.fromisoformat(TODAY) - dt.timedelta(days=200)).isoformat()}
+    items, _ = collect({"items": [old, stale]})
+    ids = {i["id"] for i in items}
+    assert "n-old" in ids and "n-stale" not in ids
+    assert next(i for i in items if i["id"] == "n-old")["first_seen"] == "2026-12-21"
+
+
+def test_an_arxiv_error_entry_is_not_a_paper():
+    xml = """<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/api/errors#x</id><link href="http://arxiv.org/api/errors#x" rel="alternate"/>
+    <title>Error</title><summary>incorrect id format</summary></entry></feed>"""
+    assert N.parse_arxiv(xml) == []
+
+
+def test_sample_data_is_never_reused(tmp_path):
+    p = tmp_path / "news.json"
+    p.write_text('{"sample": true, "items": [1]}')
+    assert N.load_previous(str(p)) == {}

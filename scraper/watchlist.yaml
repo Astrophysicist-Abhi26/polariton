@@ -1,0 +1,20 @@
+# Positions you want pinned on the site (always shown). Faster alternative: the "Add" link in the footer.
+#
+# positions:
+#   - title: PhD position in quantum optics
+#     url: https://example.org/jobs/123
+#     org: Example University
+#     location: Vienna, Austria
+#     deadline: 2027-01-15
+#     kind: phd              # phd | project | internship | fellowship | scientist
+#     notes: Seen in a mailing list
+positions:
+  - title: PhD position on quantum memories
+    url: https://www.quantiki.org/position/phd-position-quantum-memories-karlsruhe-institute-technology
+    org: Karlsruhe Institute of Technology
+    location: Karlsruhe, Germany
+    deadline: 2027-03-01
+    kind: phd
+    notes: >-
+      Photonic Quantum Systems group: building and testing a high-bandwidth optical quantum memory in Yb-doped crystals.
+      Close to your work on polariton memory in a solid-state medium. Advert checked on 26 December 2026.

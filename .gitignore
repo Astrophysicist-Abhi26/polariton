@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+node_modules/
+.DS_Store
+# The daily run publishes its own data files and commits nothing
+docs/jobs.json
+notify/
+scraper/cache/*.json
+
+# Android build output
+android/.gradle/
+android/app/build/
+android/build/
+docs/news.json

@@ -1,0 +1,92 @@
+# Standing programmes worth applying to directly. Shown in the "Programmes" tab.
+#   kind      phd | labs (groups to write to) | internship | fellowship (money and scholarships)
+#   windows   [{label, opens, deadline, checked}] only when the date was read on the official site or a listing of the call
+#   verified  true when the page and summary were checked. Everything else links to the official page and says so.
+#   final     true when the page says that students who have not finished their degree can apply
+programmes:
+- id: ista
+  kind: phd
+  name: ISTA Graduate School
+  funder: Institute of Science and Technology Austria, Klosterneuburg
+  region: europe
+  length: Starts 15 September 2027
+  url: https://phd.ista.ac.at/phd-application-admission/
+  who: Bachelor's or Master's students in any natural science, mathematics or computer science. Closes at 3 pm Vienna time.
+  fit: One application covers quantum science, astrophysics and machine learning, with rotations before you choose a group. Both halves of your work fit.
+  windows: [{label: 2027 intake, deadline: 2027-01-08, checked: 2026-12-26}]
+  verified: true
+- id: mqv
+  kind: phd
+  name: Munich Quantum Valley and MCQST doctoral fellowships
+  funder: Munich Quantum Valley, with the Munich Center for Quantum Science and Technology
+  region: europe
+  length: Fully funded, one shared application portal
+  url: https://www.munich-quantum-valley.de/doctoral-fellowships
+  who: A Master's in physics or a neighbouring subject. Very selective; MQV awards about five fellowships a year, and winners then find a supervisor.
+  fit: Neutral atoms, Rydberg arrays, quantum memories and networks are all worked on in Munich and Garching.
+  windows: [{label: 2027 call, opens: 2026-10-15, deadline: 2027-01-11, checked: 2026-12-26}]
+  verified: true
+- id: qistgrad
+  kind: phd
+  name: QISTgrad, Copenhagen
+  funder: University of Copenhagen and DTU, funded by the Villum Fonden
+  region: europe
+  length: 3 years, expected start 1 September 2027
+  url: https://qistgrad.ku.dk/apply-for-fellowship/
+  who: A Master's, finished or nearly, and no PhD yet. You design the project with a supervisor at either university, so contact one before applying.
+  fit: Light and matter interfaces and quantum memory are long-standing strengths in Copenhagen. Your four papers make a natural project.
+  windows: [{label: Second call, deadline: 2027-01-18, checked: 2026-12-26}]
+  verified: true
+- id: aqt
+  kind: phd
+  name: CDT in Applied Quantum Technologies
+  funder: Strathclyde, Glasgow and Heriot-Watt, funded by EPSRC
+  region: europe
+  length: 4 years, October 2027, 18 studentships
+  url: https://www.jobs.ac.uk/job/DTO967/
+  who: UK and international students. The advert mentions an international fee waiver; places for overseas students are limited. Degree rules are on each project page.
+  fit: Cold atoms, quantum sensing, computing and communication, with a shared first-year training programme.
+  windows: [{label: 2027 entry, deadline: 2027-01-31, checked: 2026-12-26}]
+  verified: true
+- id: genq
+  kind: phd
+  name: Gen-Q doctoral positions
+  funder: Eucor, The European Campus (co-funded by the EU)
+  region: europe
+  length: 8 positions, funded until 30 September 2030
+  url: https://academicpositions.com/ad/eucor-the-european-campus/2026/gen-q-8-doctoral-positions-in-quantum-sciences-and-technology/256479
+  who: Third call. EU co-funded calls of this kind usually have a mobility rule on where you lived recently, so read the conditions first.
+  fit: Noise in quantum devices, scaling up qubits and sensors, and quantum hardware.
+  windows: [{label: Third call, opens: 2027-01-05, deadline: 2027-02-11, checked: 2026-12-26}]
+  verified: true
+- id: imprs-qdc
+  kind: phd
+  name: IMPRS for Quantum Dynamics and Control
+  funder: Max Planck Institute for the Physics of Complex Systems, Dresden
+  region: europe
+  length: Two rounds a year
+  url: https://www.imprs-pks.mpg.de/application/application-procedure
+  who: A degree certificate, transcripts, two references and proof of English (TOEFL, IELTS or similar).
+  fit: Theory of light, atoms and quantum many-body systems. A good spring round if the January ones do not work out.
+  windows: [{label: Spring 2027 round, opens: 2027-03-15, deadline: 2027-04-30, checked: 2026-12-26}]
+  verified: true
+- id: cqt
+  kind: phd
+  name: PhD with the Centre for Quantum Technologies, Singapore
+  funder: CQT and the National University of Singapore
+  region: asia-pacific
+  length: Usually 4 years; applications open all year
+  url: https://nusgs.nus.edu.sg/scholarships/cqt-scholarship
+  who: All international students. Write to a CQT principal investigator first and ask whether they can supervise you.
+  fit: Atom-based quantum technologies and quantum optics, close to India, with no single yearly deadline.
+  verified: true
+- id: jest
+  kind: phd
+  name: PhD in India through JEST 2027
+  funder: Participating institutes (TIFR, RRI, IMSc, HRI, IIA and others)
+  region: india
+  length: Exam on 28 February 2027
+  url: https://www.jest.org.in/
+  who: A Master's in physics or equivalent. The application portal had not opened on 26 December 2026, so check the official site every week in January.
+  fit: The route to quantum optics at RRI and other institutes. Each institute also sets its own rules, and several accept NET or GATE.
+  verified: true
