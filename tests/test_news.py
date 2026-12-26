@@ -21,8 +21,8 @@ def test_config():
     names = [s["name"] for s in d["sources"]]
     assert len(names) == len(set(names))
     for s in d["sources"]:
-        assert s["kind"] in N.SUMMARY and s["type"] in ("arxiv", "rss"), s["name"]
-        assert s["query"] if s["type"] == "arxiv" else s["url"].startswith("https://"), s["name"]
+        assert s["kind"] in N.SUMMARY and s["type"] in ("arxiv", "rss", "crossref"), s["name"]
+        assert s["query"] if s["type"] == "arxiv" else s["issn"] if s["type"] == "crossref" else s["url"].startswith("https://"), s["name"]
         assert not s.get("thread") or s["thread"] in N.THREADS
         assert not s.get("match") or s["match"] in d["match"]
 
@@ -74,3 +74,14 @@ def test_sample_data_is_never_reused(tmp_path):
     p = tmp_path / "news.json"
     p.write_text('{"sample": true, "items": [1]}')
     assert N.load_previous(str(p)) == {}
+
+
+def test_crossref_list():
+    data = {"message": {"items": [
+        {"title": ["Quantum speedup in transfer of quantum states"], "URL": "https://example.org/x1", "author": [{"given": "A.", "family": "One"}, {"family": "Two"}],
+         "created": {"date-parts": [[2026, 12, 22]]}, "published": {"date-parts": [[2027, 1]]}, "abstract": "<jats:title>Abstract</jats:title><jats:p>Qubits move.</jats:p>"},
+        {"title": ["Author Correction: Something"], "URL": "https://example.org/x2", "created": {"date-parts": [[2026, 12, 22]]}},
+        {"title": [], "URL": "https://example.org/x3"}]}}
+    got = N.parse_crossref(data)
+    assert got == [{"title": "Quantum speedup in transfer of quantum states", "url": "https://example.org/x1", "text": "Qubits move.", "authors": "A. One, Two", "date": "2026-12-22"}]
+

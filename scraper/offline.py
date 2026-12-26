@@ -25,6 +25,7 @@ ROUTES = [
     ("GET", r"inspirehep\.net/api/jobs", "inspire_jobs.json"),
     ("GET", r"inspirehep\.net/api/conferences", "inspire_conf.json"),
     ("GET", r"export\.arxiv\.org/api/query", "arxiv.atom"),
+    ("GET", r"api\.crossref\.org", "empty_crossref.json"),
     ("GET", r"feeds\.aps\.org/rss/recent/pra\.xml", "journal.rdf"),
     ("GET", r"physicsworld\.com/feed", "science_news.xml"),
     ("GET", r"fens\.org/careers/job-market/job/129024", "fens_job.html"),

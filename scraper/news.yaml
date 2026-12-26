@@ -2,6 +2,7 @@
 #
 # kind    paper (new preprints) | journal (published articles) | news (research news)
 # type    arxiv (the public arXiv API; `query` uses its search syntax) | rss (RSS, RDF or Atom)
+#         | crossref (a journal by `issn`, from Crossref's public index; used where the journal's own feed refuses the robot)
 # thread  always file this feed's items under this thread
 # match   broad feeds keep only items whose title or text matches this (the lists under `match:`)
 #
@@ -34,10 +35,10 @@ sources:
   - {name: Physical Review Letters, kind: journal, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/prl.xml"}
   - {name: Physical Review A, kind: journal, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/pra.xml"}
   - {name: Quantum, kind: journal, type: rss, match: quantum, url: "https://quantum-journal.org/feed/"}
-  - {name: Nature Photonics, kind: journal, type: rss, match: quantum, url: "https://www.nature.com/nphoton.rss"}
-  - {name: Nature Physics, kind: journal, type: rss, match: quantum, url: "https://www.nature.com/nphys.rss"}
-  - {name: npj Quantum Information, kind: journal, type: rss, match: quantum, url: "https://www.nature.com/npjqi.rss"}
-  - {name: Nature Astronomy, kind: journal, type: rss, match: astro, url: "https://www.nature.com/natastron.rss"}
+  - {name: Nature Photonics, kind: journal, type: crossref, match: quantum, issn: "1749-4885"}
+  - {name: Nature Physics, kind: journal, type: crossref, match: quantum, issn: "1745-2473"}
+  - {name: npj Quantum Information, kind: journal, type: crossref, match: quantum, issn: "2056-6387"}
+  - {name: Nature Astronomy, kind: journal, type: crossref, match: astro, issn: "2397-3366"}
 
   # ── news ─────────────────────────────────────────────────────────────────
   - {name: APS Physics, kind: news, type: rss, match: quantum, url: "https://feeds.aps.org/rss/recent/physics.xml"}
@@ -46,4 +47,3 @@ sources:
   - {name: Quanta Magazine, kind: news, type: rss, match: quantum, url: "https://api.quantamagazine.org/feed/"}
   - {name: The Quantum Insider, kind: news, type: rss, match: quantum, url: "https://thequantuminsider.com/feed/"}
   - {name: AAS Nova, kind: news, type: rss, match: astro, thread: stars, url: "https://aasnova.org/feed/"}
-  - {name: Astrobites, kind: news, type: rss, match: astro, thread: stars, url: "https://astrobites.org/feed/"}

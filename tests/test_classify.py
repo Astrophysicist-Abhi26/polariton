@@ -66,3 +66,12 @@ def test_event_kinds_and_topics():
     assert not ev("Annual meeting on dentistry")["relevant"]
     assert not ev("International Conference on Engineering, Management and Science", declared=["quantum"])["relevant"]      # pay-to-publish style
     assert ev("Quantum memory talk", location="Online")["region"] == "remote"
+
+
+def test_listings_seen_on_the_live_site_that_are_not_for_him():
+    for t in ["Physics Expert (PhD / Postdoc), remote AI training contract", "Master's in Mathematical Physics", "Physics, Astronomy, and Optics Research Experience for Undergraduates (REU) Program",
+              "College-level summer teaching opportunity", "Mechanical Technician — Hardware Engineering", "Internship – Technical Product Management", "Staff Scientific Computing Engineer - Quantum"]:
+        assert not c(t, "Quantum computing and qubits.")["relevant"], t
+    for t in ["PhD position on quantum memories", "Master's thesis student: Rydberg atoms", "BS, MS, and PhD Physics Programs: quantum information"]:
+        assert c(t, "Quantum optics.")["relevant"], t
+

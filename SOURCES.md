@@ -47,14 +47,9 @@ site, and `python scraper/doctor.py --probe <slug>` finds a company's right job 
 
 | Source | Read as | Status | Notes |
 |---|---|---|---|
-| [PsiQuantum](https://job-boards.greenhouse.io/psiquantum) | Greenhouse API | to confirm |  |
-| [Atom Computing](https://job-boards.greenhouse.io/atomcomputing) | Greenhouse API | to confirm |  |
-| [IonQ](https://job-boards.greenhouse.io/ionq) | Greenhouse API | to confirm |  |
-| [Quantinuum](https://job-boards.greenhouse.io/quantinuum) | Greenhouse API | to confirm |  |
-| [QuEra Computing](https://job-boards.greenhouse.io/queracomputinginc) | Greenhouse API | to confirm |  |
-| [Pasqal](https://jobs.lever.co/pasqal) | Lever API | to confirm |  |
-| [Xanadu](https://jobs.lever.co/xanadu) | Lever API | to confirm |  |
-| [Infleqtion](https://jobs.lever.co/infleqtion) | Lever API | to confirm |  |
+| [PsiQuantum](https://job-boards.greenhouse.io/psiquantum) | Greenhouse API | confirmed | 2026-12 — answered on the first live run |
+| [IonQ](https://job-boards.greenhouse.io/ionq) | Greenhouse API | confirmed | 2026-12 — answered on the first live run |
+| [QuEra Computing](https://job-boards.greenhouse.io/queracomputinginc) | Greenhouse API | confirmed | 2026-12 — answered on the first live run |
 
 ## Added by hand
 
@@ -118,14 +113,13 @@ Listed in `scraper/news.yaml`. The **Sources** tab shows which ones answered on 
 | [Physical Review Letters](https://feeds.aps.org/rss/recent/prl.xml) | journal |
 | [Physical Review A](https://feeds.aps.org/rss/recent/pra.xml) | journal |
 | [Quantum](https://quantum-journal.org/feed/) | journal |
-| [Nature Photonics](https://www.nature.com/nphoton.rss) | journal |
-| [Nature Physics](https://www.nature.com/nphys.rss) | journal |
-| [npj Quantum Information](https://www.nature.com/npjqi.rss) | journal |
-| [Nature Astronomy](https://www.nature.com/natastron.rss) | journal |
+| [Nature Photonics](https://api.crossref.org/journals/1749-4885/works) | journal, via Crossref |
+| [Nature Physics](https://api.crossref.org/journals/1745-2473/works) | journal, via Crossref |
+| [npj Quantum Information](https://api.crossref.org/journals/2056-6387/works) | journal, via Crossref |
+| [Nature Astronomy](https://api.crossref.org/journals/2397-3366/works) | journal, via Crossref |
 | [APS Physics](https://feeds.aps.org/rss/recent/physics.xml) | news |
 | [Phys.org quantum physics](https://phys.org/rss-feed/physics-news/quantum-physics/) | news |
 | [Physics World](https://physicsworld.com/feed/) | news |
 | [Quanta Magazine](https://api.quantamagazine.org/feed/) | news |
 | [The Quantum Insider](https://thequantuminsider.com/feed/) | news |
 | [AAS Nova](https://aasnova.org/feed/) | news |
-| [Astrobites](https://astrobites.org/feed/) | news |

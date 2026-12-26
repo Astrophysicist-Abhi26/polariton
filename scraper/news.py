@@ -34,6 +34,7 @@ ROOT = os.path.dirname(HERE)
 CONFIG = os.path.join(HERE, "news.yaml")
 OUT = os.path.join(ROOT, "docs", "news.json")
 ARXIV_API = "https://export.arxiv.org/api/query"
+CROSSREF_API = "https://api.crossref.org/journals/{issn}/works"
 ARXIV_GAP = float(os.environ.get("PL_ARXIV_GAP", "4"))     # arXiv asks for at least 3 seconds between calls
 SUMMARY = {"paper": 620, "journal": 300, "news": 260}      # characters kept from each item
 
@@ -116,6 +117,7 @@ def _authors(names):
 
 _APS = re.compile(r"^\s*Author\(s\):\s*(.+?)(?:\n|<br\s*/?>|</p>)", re.I | re.S)
 _NATURE = re.compile(r"^\s*Nature[^;]{0,60}, Published online: [^;]+;\s*(?:doi:\S+)?\s*", re.I)
+_NOTICE = re.compile(r"^(author |publisher |addendum:? )?(correction|erratum|retraction)\b", re.I)
 _TAIL = re.compile(r"\s*(\[Phys(?:ics|\. Rev\.)[^\]]*\][^\n]*$|The post .{0,200} appeared first on .*$|Read more\s*(?:…|\.\.\.)?$)", re.I | re.S)
 
 
@@ -160,11 +162,35 @@ def parse_arxiv(xml):
     return out
 
 
+def parse_crossref(data):
+    """Crossref's works list (the public index publishers deposit to) -> raw items. Abstracts are often missing."""
+    out = []
+    for w in ((data or {}).get("message") or {}).get("items") or []:
+        title = C.clean(C.html_text(" ".join(w.get("title") or [])))
+        if not title or _NOTICE.search(title) or not str(w.get("URL", "")).startswith("http"):
+            continue
+        day = ""
+        for key in ("published-online", "published", "created"):
+            parts = ((w.get(key) or {}).get("date-parts") or [[]])[0]
+            if len(parts) >= 3:                              # a month alone says too little
+                day = f"{parts[0]:04d}-{parts[1]:02d}-{parts[2]:02d}"
+                break
+        authors = [" ".join(x for x in (a.get("given"), a.get("family")) if x) for a in w.get("author") or []]
+        text = C.clean(C.html_text(w.get("abstract") or ""))
+        out.append({"title": title, "url": w["URL"], "text": re.sub(r"^Abstract\s+", "", text), "authors": _authors(authors), "date": day})
+    return out
+
+
 def read(src):
     if src["type"] == "arxiv":
         r = C.get(ARXIV_API, feed=True, timeout=60, params={"search_query": src["query"], "sortBy": "submittedDate", "sortOrder": "descending",
                                                             "start": 0, "max_results": int(src.get("max", 25))})
         return parse_arxiv(r.text)
+    if src["type"] == "crossref":
+        r = C.get(CROSSREF_API.format(issn=src["issn"]), feed=True, timeout=60,
+                  params={"rows": int(src.get("max", 40)), "sort": "created", "order": "desc", "filter": "type:journal-article",
+                          "select": "title,URL,author,created,published,published-online,abstract"})
+        return parse_crossref(r.json())
     return parse_feed(C.get(src["url"], feed=True, timeout=45).content, src)
 
 

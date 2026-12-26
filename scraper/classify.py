@@ -65,7 +65,9 @@ NOT_RESEARCH = _rx(
     r"\bteacher\b", r"\bmedical (science liaison|representative)\b", r"\bclinical (trial|research) (coordinator|associate)\b")
 # Never a research opening for him, whatever else the title says
 NOT_AN_OPENING = _rx(r"\binformation session\b|\bcareers? (fair|day|event)\b|\bwebinar\b", r"\bpupils?\b|sch[uü]lerprakti|\baudiovisual\b|\bmedia internship\b", r"\bscience (presenter|communication|journalism)\b|\bpublic outreach\b", r"\bresults? (of|for)\b.*\b(interview|exam)", r"\bexam (date|pattern|syllabus)\b",
-                     r"\b(online|paid|certificate|certified) (course|training|internship program)\b|\bcertification\b", r"\badmit card\b|\bsyllabus\b|\bcut-?offs?\b", r"\bafter (12th|10th)\b")
+                     r"\b(online|paid|certificate|certified) (course|training|internship program)\b|\bcertification\b", r"\badmit card\b|\bsyllabus\b|\bcut-?offs?\b", r"\bafter (12th|10th)\b",
+                     r"\bAI (training|trainer|tutor)\b", r"\bREU\b|\bresearch experiences? for undergraduates\b", r"^master'?s (in|of|programme|program)\b", r"\bsummer teaching\b",
+                     r"\b(mechanical|electrical|manufacturing|facilities) technician\b|\bproduct management\b|\bstaff\b[^,;:]{0,40}\bengineer\b")
 CHINA_ONLY = _rx(r"\bCSC (funding|scholarship)\b", r"\bChina Scholarship Council\b")
 
 # ── experiments or computer ────────────────────────────────────────────────
